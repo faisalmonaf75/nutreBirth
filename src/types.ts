@@ -143,13 +143,61 @@ export type CheckInRecord = {
 }
 
 export type IntakeDiagnostics = {
+    // 1. Full Name
+    fullName?: string;
+    // 2. Date of Birth & Age
+    dateOfBirth?: string;
     age?: number;
     sex?: 'Male' | 'Female';
+    // 3. Weight
     weightKg?: number;
+    weightInput?: string;
+    weightUnit?: 'kg' | 'lbs';
+    // 4. Height
     heightCm?: number;
+    heightInput?: string;
+    heightUnit?: 'cm' | 'ft_in';
+    // 5. Primary Nutrition Goal
+    primaryNutritionGoal?: string;
+    primaryGoal?: 'lose_fat' | 'build_muscle' | 'maintain' | 'recomp';
+    // 6. Commitment Scale (1 to 10)
+    commitmentScale?: number;
+    // 7. Medical conditions & diagnosed diseases
+    medicalConditionsText?: string;
+    healthConditions?: Array<'diabetes' | 'thyroid' | 'hypertension' | 'high_cholesterol' | 'lactating' | 'senior'>;
+    // 8. Medications and supplements
+    medicationsText?: string;
+    // 9 & 10. Food Allergies & Intolerances
+    allergies?: string[];
+    otherAllergiesText?: string;
+    // 11. Typical daily activity level
     activityLevel?: string;
-    dietaryPreference?: string;
+    // 12. Exercise days per week
+    exerciseDaysPerWeek?: number;
+    // 13. Types of exercise
+    exerciseTypes?: string[];
+    // 14. Current dietary habits rating (1 to 5)
+    dietaryHabitsRating?: number;
+    // 15. Weekly consumption frequencies
+    consumptionFrequency?: {
+        fastFood?: string;
+        sugaryBeverages?: string;
+        processedSnacks?: string;
+        alcohol?: string;
+    };
+    // 16. Sleep and wake times
+    wakeUpTime?: string;
+    bedTime?: string;
     avgSleep?: string;
+    // 17. Tracking method
+    trackingMethod?: string;
+    // 18. Water intake
+    waterIntake?: string;
+    // 19. Cultural / religious restrictions
+    dietaryRestrictionsText?: string;
+    dietaryPreference?: string;
+
+    // Lifestyle & Biometrics
     stressMood?: string;
     jointLimitations?: string[];
     wearables?: string[];
@@ -177,4 +225,59 @@ export type UserProfile = {
     checkIns?: CheckInRecord[];
     refeedActive?: boolean;
     refeedDayEnabled?: boolean;
+    connectedWearables?: WearableDevice[];
+    lastTelemetry?: BiometricTelemetry;
 }
+
+/* ======================================================== */
+/* Wearable & Real-Time Biometric Telemetry Types           */
+/* ======================================================== */
+
+export type WearableDeviceType =
+    | 'apple_watch'
+    | 'fitbit'
+    | 'garmin'
+    | 'whoop'
+    | 'bluetooth_hr';
+
+export type WearableConnectionStatus =
+    | 'connected'
+    | 'disconnected'
+    | 'connecting'
+    | 'streaming'
+    | 'error';
+
+export type WearableSyncProtocol =
+    | 'web_bluetooth'
+    | 'cloud_oauth'
+    | 'healthkit_bridge'
+    | 'simulated';
+
+export type WearableDevice = {
+    id: string;
+    name: string;
+    type: WearableDeviceType;
+    status: WearableConnectionStatus;
+    batteryLevel?: number;
+    lastSyncTimestamp: number;
+    isStreaming: boolean;
+    syncProtocol: WearableSyncProtocol;
+};
+
+export type BiometricTelemetry = {
+    id?: number;
+    timestamp: number;
+    heartRate: number;
+    restingHeartRate?: number;
+    hrvMs: number;
+    steps: number;
+    activeCalories: number;
+    spo2?: number;
+    respiratoryRate?: number;
+    stressScore?: number;
+    recoveryScore?: number;
+    deviceType: WearableDeviceType;
+};
+
+export type HeartRateZone = 'resting' | 'fat_burn' | 'cardio' | 'peak';
+

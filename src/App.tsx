@@ -3,7 +3,7 @@ import MobileFrame from './components/common/MobileFrame'
 import BottomNav, { TabId } from './components/common/BottomNav'
 
 // Onboarding Pages
-import LoginView from './pages/onboarding/LoginView'
+import LoginView, { type LoginUserData } from './pages/onboarding/LoginView'
 import IntakeQuestionnaire from './pages/onboarding/IntakeQuestionnaire'
 import ProgramSelect from './pages/onboarding/ProgramSelect'
 import MedicalClearance from './pages/onboarding/MedicalClearance'
@@ -20,6 +20,8 @@ import BookingPortalView from './pages/mobile/BookingPortalView'
 import PlansSubscriptionView from './pages/mobile/PlansSubscriptionView'
 import HelpSupportView from './pages/mobile/HelpSupportView'
 import WeeklyCheckInModal from './components/checkin/WeeklyCheckInModal'
+import AutomatedPlanView from './components/clinical/AutomatedPlanView'
+import { generateAutomatedNutritionPlan } from './services/clinicalPlanEngine'
 
 // DB, Engine & Types
 import { db, seedIfEmpty } from './db'
@@ -36,9 +38,10 @@ type ScreenState =
     | 'main'
     | 'plans'
     | 'support'
+    | 'clinicalPlan'
 
 export default function App() {
-    const [screen, setScreen] = useState<ScreenState>('main')
+    const [screen, setScreen] = useState<ScreenState>('login')
     const [activeTab, setActiveTab] = useState<TabId>('hub')
     const [activeTrack, setActiveTrack] = useState<TrackId>('athletic')
     const [showCheckInModal, setShowCheckInModal] = useState(false)
@@ -53,16 +56,35 @@ export default function App() {
     const [latestCheckIn, setLatestCheckIn] = useState<CheckInRecord | undefined>(undefined)
 
     const [intakeData, setIntakeData] = useState<IntakeDiagnostics>({
-        age: 28,
+        fullName: 'faisalmonaf75',
+        dob: '1995-06-15',
+        age: 29,
         sex: 'Male',
-        weightKg: 75,
-        heightCm: 175,
-        activityLevel: 'Moderately Active (Workout 3-4x/wk)',
+        weightKg: 76,
+        heightCm: 178,
+        primaryNutritionGoal: 'Weight Loss (Fat Reduction)',
+        commitmentScale: 9,
+        activityLevel: 'Moderately Active (Moderate exercise 3-5 days/week)',
+        exerciseDaysPerWeek: 4,
+        exerciseTypes: ['Strength Training/Weightlifting', 'Cardio (Running, Cycling, Swimming)'],
         dietaryPreference: 'omnivore',
+        dietaryHabitsRating: 4,
+        consumptionFrequency: {
+            fastFood: '1-2 Times',
+            sugaryBeverages: '0 Times',
+            processedSnacks: '1-2 Times',
+            alcohol: '0 Times',
+        },
+        wakeUpTime: '6:00 AM - 8:00 AM',
+        bedtime: '10:00 PM - Midnight',
+        foodTrackingMethod: 'Logging on an app (e.g., MyFitnessPal)',
+        waterIntake: '3.0 Liters / ~12 glasses',
+        culturalRestrictions: 'None',
+        allergies: ['None'],
         avgSleep: '7-9 Hours (Optimal)',
         stressMood: 'Low / Manageable',
         jointLimitations: ['None / Healthy'],
-        wearables: ['Apple Watch'],
+        wearables: ['Apple Watch', 'Fitbit'],
     })
 
     // Load persisted profile or initialize
@@ -92,10 +114,18 @@ export default function App() {
         })()
     }, [])
 
-    const handleLogin = (phone: string) => {
+    const handleLogin = (user: LoginUserData | string) => {
+        const phone = typeof user === 'string' ? user : user.phone
+        const name = typeof user === 'string' ? '' : user.name
+        const email = typeof user === 'string' ? '' : user.email
+        
         db.profile
-            .update('local', { phone })
-            .catch(() => db.profile.put({ id: 'local', heightCm: 175, weightKg: 75, activityLevel: 'moderate', phone }))
+            .update('local', { phone, name, email })
+            .catch(() => db.profile.put({ id: 'local', heightCm: 178, weightKg: 76, activityLevel: 'moderate', phone, name, email }))
+        
+        if (name) {
+            setIntakeData((prev) => ({ ...prev, fullName: name }))
+        }
         setScreen('questionnaire')
     }
 
@@ -103,12 +133,20 @@ export default function App() {
         setIntakeData(data)
         db.profile.update('local', {
             intake: data,
-            heightCm: data.heightCm || 175,
-            weightKg: data.weightKg || 75,
-            age: data.age || 28,
+            name: data.fullName || 'faisalmonaf75',
+            heightCm: data.heightCm || 178,
+            weightKg: data.weightKg || 76,
+            age: data.age || 29,
             sex: (data.sex?.toLowerCase() as 'male' | 'female') || 'male',
         }).catch(() => {})
-        setScreen('programs')
+
+        if (data.healthConditions?.includes('lactating')) {
+            setActiveTrack('maternal')
+        } else if (data.healthConditions?.some((c) => c === 'diabetes' || c === 'thyroid' || c === 'hypertension' || c === 'high_cholesterol')) {
+            setActiveTrack('clinical')
+        }
+
+        setScreen('clinicalPlan')
     }
 
     const handleSelectProgram = (trackId: TrackId) => {
@@ -170,6 +208,7 @@ export default function App() {
                 <IntakeQuestionnaire
                     initialData={intakeData}
                     onSubmit={handleQuestionnaireSubmit}
+                    onBack={() => setScreen('login')}
                 />
             )}
 
@@ -206,6 +245,7 @@ export default function App() {
                             intake={intakeData}
                             onRetakeTriage={() => setScreen('programs')}
                             onOpenCheckIn={() => setShowCheckInModal(true)}
+                            onOpenClinicalPlan={() => setScreen('clinicalPlan')}
                             refeedActive={refeedActive}
                             refeedTargets={refeedTargets}
                             latestCheckIn={latestCheckIn}
@@ -231,6 +271,52 @@ export default function App() {
             {screen === 'support' && (
                 <HelpSupportView onBack={() => setScreen('main')} />
             )}
+            {screen === 'clinicalPlan' && (() => {
+                const planInput = {
+                    fullName: intakeData.fullName || 'faisalmonaf75',
+                    dob: intakeData.dob,
+                    age: intakeData.age || 29,
+                    sex: (intakeData.sex as 'Male' | 'Female') || 'Male',
+                    weightKg: intakeData.weightKg || 76,
+                    heightCm: intakeData.heightCm || 178,
+                    activityLevel: intakeData.activityLevel || 'Moderately Active (Moderate exercise 3-5 days/week)',
+                    dietaryPreference: (intakeData.dietaryPreference as any) || 'omnivore',
+                    primaryGoal: intakeData.primaryGoal || 'lose_fat',
+                    primaryNutritionGoal: intakeData.primaryNutritionGoal,
+                    commitmentScale: intakeData.commitmentScale,
+                    healthConditions: intakeData.healthConditions || [],
+                    medicalConditionsText: intakeData.medicalConditionsText,
+                    medicationsText: intakeData.medications,
+                    allergies: intakeData.allergies || [],
+                    otherAllergies: intakeData.otherAllergies,
+                    exerciseDaysPerWeek: intakeData.exerciseDaysPerWeek,
+                    exerciseTypes: intakeData.exerciseTypes,
+                    dietaryHabitsRating: intakeData.dietaryHabitsRating,
+                    consumptionFrequency: intakeData.consumptionFrequency,
+                    wakeUpTime: intakeData.wakeUpTime,
+                    bedTime: intakeData.bedtime,
+                    waterIntake: intakeData.waterIntake,
+                    dietaryRestrictionsText: intakeData.culturalRestrictions,
+                }
+                const currentPlan = generateAutomatedNutritionPlan(planInput)
+                return (
+                    <AutomatedPlanView
+                        plan={currentPlan}
+                        onBack={() => setScreen('main')}
+                        onAdoptPlan={() => {
+                            db.profile
+                                .update('local', {
+                                    calorieTarget: currentPlan.clientSummary.dailyTargetCalories,
+                                    proteinTargetG: currentPlan.clientSummary.macroTargets.proteinG,
+                                })
+                                .catch(() => {})
+                            setScreen('main')
+                            setActiveTab('hub')
+                        }}
+                        onRetakeAssessment={() => setScreen('questionnaire')}
+                    />
+                )
+            })()}
 
             {/* 8. Weekly Check-In Modal Flow (5 Screens) */}
             {showCheckInModal && (

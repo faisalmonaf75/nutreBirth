@@ -1,10 +1,27 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Card from '../../components/common/Card'
 import Button from '../../components/common/Button'
+import LiveHeartRateMeter from '../../components/wearables/LiveHeartRateMeter'
+import LiveMetricsGrid from '../../components/wearables/LiveMetricsGrid'
+import DeviceConnectionModal from '../../components/wearables/DeviceConnectionModal'
+import { wearableService } from '../../services/wearableService'
+import type { BiometricTelemetry, WearableDevice } from '../../types'
 
 export default function BiometricsView() {
+    const [telemetry, setTelemetry] = useState<BiometricTelemetry>(wearableService.getLatestTelemetry())
+    const [connectedDevices, setConnectedDevices] = useState<WearableDevice[]>(wearableService.getConnectedDevices())
+    const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false)
     const [uploadedFile, setUploadedFile] = useState<string | null>(null)
     const [isParsing, setIsParsing] = useState(false)
+
+    useEffect(() => {
+        const unsubTelemetry = wearableService.subscribeTelemetry(setTelemetry)
+        const unsubDevices = wearableService.subscribeDevices(setConnectedDevices)
+        return () => {
+            unsubTelemetry()
+            unsubDevices()
+        }
+    }, [])
 
     const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
@@ -17,59 +34,179 @@ export default function BiometricsView() {
         }
     }
 
+    const activeDevice = connectedDevices.find((d) => d.isStreaming) || connectedDevices[0]
+
     return (
         <div className="view-container">
             <header className="header">
-                <h1>Biometrics & Labs</h1>
+                <div>
+                    <h1 style={{ fontSize: 20 }}>Biometrics & Wearables</h1>
+                    <span
+                        style={{
+                            fontSize: 10,
+                            color: activeDevice ? 'var(--accent-green)' : 'var(--accent-cyan)',
+                            textTransform: 'uppercase',
+                            fontWeight: 800,
+                            letterSpacing: '0.5px',
+                        }}
+                    >
+                        {activeDevice ? `● ${activeDevice.name} Live Sync` : '○ No Hardware Connected'}
+                    </span>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => setIsDeviceModalOpen(true)}
+                    style={{
+                        background: 'rgba(0, 212, 255, 0.15)',
+                        border: '1px solid var(--accent-cyan)',
+                        color: 'var(--accent-cyan)',
+                        padding: '6px 12px',
+                        borderRadius: 8,
+                        fontSize: 11,
+                        cursor: 'pointer',
+                        fontWeight: 800,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                    }}
+                >
+                    <span>⚡ Devices</span>
+                    {connectedDevices.length > 0 && (
+                        <span
+                            style={{
+                                background: 'var(--accent-cyan)',
+                                color: '#000',
+                                borderRadius: '50%',
+                                width: 16,
+                                height: 16,
+                                display: 'inline-flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                fontSize: 9,
+                                fontWeight: 900,
+                            }}
+                        >
+                            {connectedDevices.length}
+                        </span>
+                    )}
+                </button>
             </header>
 
             <div className="content">
-                {/* Daily Tracking Grid */}
-                <div className="grid-2" style={{ marginBottom: 15 }}>
-                    <Card style={{ margin: 0, textAlign: 'center', padding: '16px 12px' }}>
-                        <div style={{ fontSize: 24, marginBottom: 5 }}>💧</div>
-                        <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--accent-cyan)' }}>
-                            2.4L
+                {/* 1. Hardware Status Banner */}
+                <div
+                    onClick={() => setIsDeviceModalOpen(true)}
+                    style={{
+                        background: activeDevice?.isStreaming
+                            ? 'linear-gradient(135deg, rgba(0, 255, 136, 0.12), rgba(0, 212, 255, 0.08))'
+                            : 'rgba(255, 255, 255, 0.04)',
+                        border: activeDevice?.isStreaming
+                            ? '1px solid rgba(0, 255, 136, 0.35)'
+                            : '1px solid rgba(255, 255, 255, 0.1)',
+                        borderRadius: 14,
+                        padding: '12px 14px',
+                        marginBottom: 16,
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        cursor: 'pointer',
+                    }}
+                >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <div
+                            style={{
+                                width: 34,
+                                height: 34,
+                                borderRadius: 10,
+                                background: 'rgba(0, 212, 255, 0.15)',
+                                display: 'flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                fontSize: 18,
+                            }}
+                        >
+                            {activeDevice?.type === 'apple_watch'
+                                ? '🍎'
+                                : activeDevice?.type === 'fitbit'
+                                ? '⚡'
+                                : activeDevice?.type === 'garmin'
+                                ? '🏃'
+                                : activeDevice?.type === 'whoop'
+                                ? '⭕'
+                                : '📡'}
+                        </div>
+                        <div>
+                            <div style={{ fontSize: 12, fontWeight: 800 }}>
+                                {activeDevice ? activeDevice.name : 'Connect Fitness Wearables'}
+                            </div>
+                            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
+                                {activeDevice?.isStreaming
+                                    ? `Live Real-Time Stream Active • 🔋 ${activeDevice.batteryLevel || 88}%`
+                                    : 'Tap to pair Apple Watch, Fitbit, or Garmin over BLE/Cloud'}
+                            </div>
+                        </div>
+                    </div>
+
+                    <span
+                        style={{
+                            fontSize: 10,
+                            color: activeDevice?.isStreaming ? 'var(--accent-green)' : 'var(--accent-cyan)',
+                            fontWeight: 800,
+                            textTransform: 'uppercase',
+                        }}
+                    >
+                        {activeDevice?.isStreaming ? 'STREAMING' : 'CONNECT →'}
+                    </span>
+                </div>
+
+                {/* 2. Real-Time Heart Rate Monitor */}
+                <div style={{ marginBottom: 15 }}>
+                    <LiveHeartRateMeter telemetry={telemetry} />
+                </div>
+
+                {/* 3. Real-Time Biometric Metrics Grid */}
+                <div style={{ marginBottom: 15 }}>
+                    <div
+                        style={{
+                            fontSize: 11,
+                            fontWeight: 800,
+                            textTransform: 'uppercase',
+                            color: 'var(--text-muted)',
+                            letterSpacing: '0.6px',
+                            marginBottom: 8,
+                        }}
+                    >
+                        Live Telemetry
+                    </div>
+                    <LiveMetricsGrid telemetry={telemetry} />
+                </div>
+
+                {/* 4. Hydration & Resting Daily Targets */}
+                <div className="grid-2" style={{ marginBottom: 15, gap: 10 }}>
+                    <Card style={{ margin: 0, textAlign: 'center', padding: '14px 10px' }}>
+                        <div style={{ fontSize: 22, marginBottom: 4 }}>💧</div>
+                        <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--accent-cyan)' }}>
+                            2.8L / 3.5L
                         </div>
                         <div style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                            Hydration
+                            Daily Hydration
                         </div>
                     </Card>
 
-                    <Card style={{ margin: 0, textAlign: 'center', padding: '16px 12px' }}>
-                        <div style={{ fontSize: 24, marginBottom: 5 }}>👣</div>
-                        <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--accent-green)' }}>
-                            8,432
+                    <Card style={{ margin: 0, textAlign: 'center', padding: '14px 10px' }}>
+                        <div style={{ fontSize: 22, marginBottom: 4 }}>🫀</div>
+                        <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--accent-pink)' }}>
+                            {telemetry.restingHeartRate || 62} <span style={{ fontSize: 11 }}>bpm</span>
                         </div>
                         <div style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                            Steps
-                        </div>
-                    </Card>
-
-                    <Card style={{ margin: 0, textAlign: 'center', padding: '16px 12px' }}>
-                        <div style={{ fontSize: 24, marginBottom: 5 }}>❤️</div>
-                        <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--accent-pink)' }}>
-                            62 <span style={{ fontSize: 11 }}>bpm</span>
-                        </div>
-                        <div style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                            Resting HR
-                        </div>
-                    </Card>
-
-                    <Card style={{ margin: 0, textAlign: 'center', padding: '16px 12px' }}>
-                        <div style={{ fontSize: 24, marginBottom: 5 }}>🔋</div>
-                        <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--accent-yellow)' }}>
-                            88%
-                        </div>
-                        <div style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                            CNS Recovery
+                            Resting HR Baseline
                         </div>
                     </Card>
                 </div>
 
-                {/* Body Composition */}
+                {/* 5. Body Composition */}
                 <div className="section-title">Body Composition</div>
-                <Card>
+                <Card style={{ marginBottom: 15 }}>
                     <div
                         style={{
                             display: 'flex',
@@ -121,7 +258,7 @@ export default function BiometricsView() {
                     </div>
                 </Card>
 
-                {/* Blood Reports PDF Parser */}
+                {/* 6. Blood Reports PDF Parser */}
                 <div className="section-title">Blood Reports (PDF Parser)</div>
                 <Card
                     style={{
@@ -199,6 +336,13 @@ export default function BiometricsView() {
                     Book Blood Test (Phlebotomist)
                 </Button>
             </div>
+
+            {/* Device Connection Modal */}
+            <DeviceConnectionModal
+                isOpen={isDeviceModalOpen}
+                onClose={() => setIsDeviceModalOpen(false)}
+                connectedDevices={connectedDevices}
+            />
         </div>
     )
 }

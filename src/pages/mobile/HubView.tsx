@@ -1,14 +1,16 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Card from '../../components/common/Card'
 import RuleBadge from '../../components/common/RuleBadge'
 import { getProtocolData } from '../../services/protocolEngine'
-import type { TrackId, IntakeDiagnostics, CheckInRecord } from '../../types'
+import { wearableService } from '../../services/wearableService'
+import type { TrackId, IntakeDiagnostics, CheckInRecord, BiometricTelemetry, WearableDevice } from '../../types'
 
 interface HubViewProps {
     trackId: TrackId
     intake?: IntakeDiagnostics
     onRetakeTriage?: () => void
     onOpenCheckIn?: () => void
+    onOpenClinicalPlan?: () => void
     refeedActive?: boolean
     refeedTargets?: {
         calories: number
@@ -25,12 +27,27 @@ export default function HubView({
     intake,
     onRetakeTriage,
     onOpenCheckIn,
+    onOpenClinicalPlan,
     refeedActive = false,
     refeedTargets,
     latestCheckIn,
 }: HubViewProps) {
     const protocol = getProtocolData(trackId)
     const [isRefeedDay, setIsRefeedDay] = useState(refeedActive)
+    const [telemetry, setTelemetry] = useState<BiometricTelemetry>(wearableService.getLatestTelemetry())
+    const [connectedDevices, setConnectedDevices] = useState<WearableDevice[]>(wearableService.getConnectedDevices())
+
+    useEffect(() => {
+        const unsubT = wearableService.subscribeTelemetry(setTelemetry)
+        const unsubD = wearableService.subscribeDevices(setConnectedDevices)
+        return () => {
+            unsubT()
+            unsubD()
+        }
+    }, [])
+
+    const activeDevice = connectedDevices.find((d) => d.isStreaming) || connectedDevices[0]
+    const hrZone = wearableService.getHeartRateZone(telemetry.heartRate)
 
     const activeDailyTargets = (isRefeedDay && refeedTargets)
         ? refeedTargets
@@ -74,6 +91,48 @@ export default function HubView({
             </header>
 
             <div className="content">
+                {/* Real-time Wearable Biometrics Ticker Pill */}
+                {activeDevice && (
+                    <div
+                        style={{
+                            background: 'rgba(255, 255, 255, 0.04)',
+                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                            borderRadius: 12,
+                            padding: '8px 12px',
+                            marginBottom: 14,
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            fontSize: 11,
+                        }}
+                    >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <span
+                                style={{
+                                    display: 'inline-block',
+                                    width: 6,
+                                    height: 6,
+                                    borderRadius: '50%',
+                                    background: 'var(--accent-green)',
+                                    boxShadow: '0 0 6px var(--accent-green)',
+                                }}
+                            />
+                            <span style={{ fontWeight: 700, color: '#e5e7eb' }}>
+                                {activeDevice.name}
+                            </span>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <span style={{ color: 'var(--accent-pink)', fontWeight: 800 }}>
+                                ❤️ {telemetry.heartRate} <span style={{ fontSize: 9, color: hrZone.color }}>({hrZone.label.split('/')[0].trim()})</span>
+                            </span>
+                            <span style={{ color: 'var(--accent-green)', fontWeight: 800 }}>
+                                👣 {telemetry.steps.toLocaleString()}
+                            </span>
+                        </div>
+                    </div>
+                )}
+
                 {/* 1. Weekly Check-In Trigger Card */}
                 {onOpenCheckIn && (
                     <div
@@ -113,6 +172,51 @@ export default function HubView({
                         >
                             {latestCheckIn ? 'Re-Check' : 'Start →'}
                         </button>
+                    </div>
+                )}
+
+                {/* Automated Clinical Nutrition Plan Trigger */}
+                {onOpenClinicalPlan && (
+                    <div
+                        onClick={onOpenClinicalPlan}
+                        style={{
+                            background: 'linear-gradient(135deg, rgba(0, 255, 136, 0.12), rgba(0, 212, 255, 0.08))',
+                            border: '1px solid rgba(0, 255, 136, 0.35)',
+                            borderRadius: 14,
+                            padding: '12px 14px',
+                            marginBottom: 16,
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            cursor: 'pointer',
+                        }}
+                    >
+                        <div>
+                            <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--accent-green)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+                                🥗 Automated Nutrition Plan
+                            </div>
+                            <div style={{ fontSize: 12, color: '#e5e7eb', marginTop: 2, fontWeight: 700 }}>
+                                View Personalized Clinical Diet Plan
+                            </div>
+                            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
+                                Calibrated from clinical food database & intake biometrics
+                            </div>
+                        </div>
+
+                        <span
+                            style={{
+                                fontSize: 10,
+                                fontWeight: 800,
+                                color: 'var(--accent-green)',
+                                textTransform: 'uppercase',
+                                padding: '6px 10px',
+                                background: 'rgba(0, 255, 136, 0.15)',
+                                borderRadius: 8,
+                                border: '1px solid var(--accent-green)',
+                            }}
+                        >
+                            View →
+                        </span>
                     </div>
                 )}
 
