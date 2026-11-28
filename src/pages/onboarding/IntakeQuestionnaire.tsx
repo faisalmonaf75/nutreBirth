@@ -240,7 +240,7 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
     }
 
     return (
-        <div className="view-container no-nav" style={{ paddingBottom: 40, background: '#0b0f19' }}>
+        <div className="view-container no-nav" style={{ paddingBottom: 40, background: 'var(--bg-gradient)' }}>
             <ViewHeader
                 title="Client Nutrition Assessment"
                 onBack={step === 1 ? onBack : prevStep}
@@ -282,7 +282,7 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                         </span>
                     </div>
 
-                    <div style={{ height: 6, background: 'rgba(255, 255, 255, 0.08)', borderRadius: 3, overflow: 'hidden' }}>
+                    <div style={{ height: 6, background: '#e2e8f0', borderRadius: 3, overflow: 'hidden' }}>
                         <div
                             style={{
                                 height: '100%',
@@ -340,8 +340,8 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                             style={{
                                                 padding: '10px 0',
                                                 borderRadius: 10,
-                                                border: sex === s ? '1px solid var(--accent-cyan)' : '1px solid rgba(255,255,255,0.1)',
-                                                background: sex === s ? 'rgba(0, 212, 255, 0.15)' : 'rgba(255,255,255,0.03)',
+                                                border: sex === s ? '1px solid var(--accent-cyan)' : '1px solid #cbd5e1',
+                                                background: sex === s ? 'rgba(0, 212, 255, 0.15)' : '#ffffff',
                                                 color: sex === s ? '#fff' : 'var(--text-muted)',
                                                 fontWeight: 700,
                                                 fontSize: 13,
@@ -374,7 +374,7 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                             border: 'none',
                                             fontSize: 10,
                                             fontWeight: 700,
-                                            background: weightUnit === 'kg' ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.08)',
+                                            background: weightUnit === 'kg' ? 'var(--accent-cyan)' : '#e2e8f0',
                                             color: weightUnit === 'kg' ? '#0b0f19' : 'var(--text-muted)',
                                             cursor: 'pointer',
                                         }}
@@ -395,7 +395,7 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                             border: 'none',
                                             fontSize: 10,
                                             fontWeight: 700,
-                                            background: weightUnit === 'lbs' ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.08)',
+                                            background: weightUnit === 'lbs' ? 'var(--accent-cyan)' : '#e2e8f0',
                                             color: weightUnit === 'lbs' ? '#0b0f19' : 'var(--text-muted)',
                                             cursor: 'pointer',
                                         }}
@@ -427,7 +427,7 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                             border: 'none',
                                             fontSize: 10,
                                             fontWeight: 700,
-                                            background: heightUnit === 'cm' ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.08)',
+                                            background: heightUnit === 'cm' ? 'var(--accent-cyan)' : '#e2e8f0',
                                             color: heightUnit === 'cm' ? '#0b0f19' : 'var(--text-muted)',
                                             cursor: 'pointer',
                                         }}
@@ -443,7 +443,7 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                             border: 'none',
                                             fontSize: 10,
                                             fontWeight: 700,
-                                            background: heightUnit === 'ft' ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.08)',
+                                            background: heightUnit === 'ft' ? 'var(--accent-cyan)' : '#e2e8f0',
                                             color: heightUnit === 'ft' ? '#0b0f19' : 'var(--text-muted)',
                                             cursor: 'pointer',
                                         }}
@@ -501,7 +501,7 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                             </div>
                             <div style={{ textAlign: 'right' }}>
                                 <span style={{ fontSize: 11, color: 'var(--text-muted)', display: 'block' }}>CURRENT AGE</span>
-                                <span style={{ fontSize: 18, fontWeight: 900, color: '#fff' }}>{age} Years</span>
+                                <span style={{ fontSize: 18, fontWeight: 900, color: 'var(--text-main)' }}>{age} Years</span>
                             </div>
                         </div>
 
@@ -539,8 +539,8 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                         key={g.val}
                                         onClick={() => setPrimaryNutritionGoal(g.val)}
                                         style={{
-                                            background: selected ? 'rgba(0, 212, 255, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-                                            border: selected ? '1px solid var(--accent-cyan)' : '1px solid rgba(255, 255, 255, 0.08)',
+                                            background: selected ? 'rgba(0, 212, 255, 0.12)' : '#ffffff',
+                                            border: selected ? '1px solid var(--accent-cyan)' : '1px solid #e2e8f0',
                                             borderRadius: 12,
                                             padding: '12px 14px',
                                             display: 'flex',
@@ -586,8 +586,8 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                         style={{
                                             padding: '8px 0',
                                             borderRadius: 8,
-                                            border: commitmentScale === num ? '1px solid var(--accent-cyan)' : '1px solid rgba(255,255,255,0.08)',
-                                            background: commitmentScale === num ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.03)',
+                                            border: commitmentScale === num ? '1px solid var(--accent-cyan)' : '1px solid #e2e8f0',
+                                            background: commitmentScale === num ? 'var(--accent-cyan)' : '#ffffff',
                                             color: commitmentScale === num ? '#0b0f19' : 'var(--text-muted)',
                                             fontWeight: 800,
                                             fontSize: 12,
@@ -662,8 +662,8 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                         key={cond.id}
                                         onClick={() => toggleCondition(cond.id as HealthCondition)}
                                         style={{
-                                            background: selected ? 'rgba(0, 212, 255, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                                            border: selected ? '1px solid var(--accent-cyan)' : '1px solid rgba(255, 255, 255, 0.08)',
+                                            background: selected ? 'rgba(0, 212, 255, 0.15)' : '#ffffff',
+                                            border: selected ? '1px solid var(--accent-cyan)' : '1px solid #e2e8f0',
                                             borderRadius: 10,
                                             padding: '8px 10px',
                                             cursor: 'pointer',
@@ -703,10 +703,10 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                 rows={2}
                                 style={{
                                     width: '100%',
-                                    background: 'rgba(255, 255, 255, 0.04)',
-                                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                                    background: '#f8fafc',
+                                    border: '1px solid #cbd5e1',
                                     borderRadius: 10,
-                                    color: '#fff',
+                                    color: 'var(--text-main)',
                                     padding: '10px 12px',
                                     fontSize: 13,
                                     fontFamily: 'inherit',
@@ -741,8 +741,8 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                             style={{
                                                 padding: '7px 12px',
                                                 borderRadius: 20,
-                                                border: active ? '1px solid #ef4444' : '1px solid rgba(255,255,255,0.1)',
-                                                background: active ? 'rgba(239, 68, 68, 0.18)' : 'rgba(255,255,255,0.03)',
+                                                border: active ? '1px solid #ef4444' : '1px solid #cbd5e1',
+                                                background: active ? 'rgba(239, 68, 68, 0.18)' : '#ffffff',
                                                 color: active ? '#ff8585' : 'var(--text-muted)',
                                                 fontWeight: 700,
                                                 fontSize: 12,
@@ -810,8 +810,8 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                             key={act.val}
                                             onClick={() => setActivityLevel(act.val)}
                                             style={{
-                                                background: selected ? 'rgba(0, 212, 255, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-                                                border: selected ? '1px solid var(--accent-cyan)' : '1px solid rgba(255, 255, 255, 0.08)',
+                                                background: selected ? 'rgba(0, 212, 255, 0.12)' : '#ffffff',
+                                                border: selected ? '1px solid var(--accent-cyan)' : '1px solid #e2e8f0',
                                                 borderRadius: 10,
                                                 padding: '10px 12px',
                                                 cursor: 'pointer',
@@ -846,8 +846,8 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                         style={{
                                             padding: '8px 0',
                                             borderRadius: 8,
-                                            border: exerciseDaysPerWeek === d ? '1px solid var(--accent-cyan)' : '1px solid rgba(255,255,255,0.08)',
-                                            background: exerciseDaysPerWeek === d ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.03)',
+                                            border: exerciseDaysPerWeek === d ? '1px solid var(--accent-cyan)' : '1px solid #e2e8f0',
+                                            background: exerciseDaysPerWeek === d ? 'var(--accent-cyan)' : '#ffffff',
                                             color: exerciseDaysPerWeek === d ? '#0b0f19' : 'var(--text-muted)',
                                             fontWeight: 800,
                                             fontSize: 12,
@@ -883,8 +883,8 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                             style={{
                                                 padding: '9px 10px',
                                                 borderRadius: 10,
-                                                border: active ? '1px solid var(--accent-cyan)' : '1px solid rgba(255,255,255,0.08)',
-                                                background: active ? 'rgba(0, 212, 255, 0.15)' : 'rgba(255,255,255,0.03)',
+                                                border: active ? '1px solid var(--accent-cyan)' : '1px solid #e2e8f0',
+                                                background: active ? 'rgba(0, 212, 255, 0.15)' : '#ffffff',
                                                 color: active ? '#fff' : 'var(--text-muted)',
                                                 fontWeight: 700,
                                                 fontSize: 11,
@@ -957,8 +957,8 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                         style={{
                                             padding: '10px 0',
                                             borderRadius: 10,
-                                            border: dietaryHabitsRating === stars ? '1px solid var(--accent-cyan)' : '1px solid rgba(255,255,255,0.08)',
-                                            background: dietaryHabitsRating === stars ? 'rgba(0, 212, 255, 0.18)' : 'rgba(255,255,255,0.03)',
+                                            border: dietaryHabitsRating === stars ? '1px solid var(--accent-cyan)' : '1px solid #e2e8f0',
+                                            background: dietaryHabitsRating === stars ? 'rgba(0, 212, 255, 0.18)' : '#ffffff',
                                             color: dietaryHabitsRating === stars ? 'var(--accent-cyan)' : 'var(--text-muted)',
                                             fontWeight: 800,
                                             fontSize: 14,
@@ -990,14 +990,14 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                 <div
                                     key={row.key}
                                     style={{
-                                        background: 'rgba(255, 255, 255, 0.02)',
-                                        border: '1px solid rgba(255, 255, 255, 0.06)',
+                                        background: '#f8fafc',
+                                        border: '1px solid #e2e8f0',
                                         borderRadius: 10,
                                         padding: '10px',
                                         marginBottom: 8,
                                     }}
                                 >
-                                    <div style={{ fontSize: 12, fontWeight: 700, color: '#fff', marginBottom: 6 }}>
+                                    <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-main)', marginBottom: 6 }}>
                                         {row.label}
                                     </div>
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4 }}>
@@ -1016,8 +1016,8 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                                     style={{
                                                         padding: '6px 0',
                                                         borderRadius: 6,
-                                                        border: active ? '1px solid var(--accent-cyan)' : '1px solid rgba(255,255,255,0.06)',
-                                                        background: active ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.03)',
+                                                        border: active ? '1px solid var(--accent-cyan)' : '1px solid #e2e8f0',
+                                                        background: active ? 'var(--accent-cyan)' : '#ffffff',
                                                         color: active ? '#0b0f19' : 'var(--text-muted)',
                                                         fontSize: 10,
                                                         fontWeight: 700,
@@ -1088,7 +1088,7 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                 style={{
                                     fontWeight: 900,
                                     background: 'linear-gradient(90deg, var(--accent-cyan), var(--accent-green))',
-                                    color: '#0b0f19',
+                                    color: '#ffffff',
                                 }}
                             >
                                 Generate Nutrition Plan 🚀

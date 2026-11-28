@@ -73,18 +73,21 @@ export default function AutomatedPlanView({
                                     🎯 Assessment Protocol For:
                                 </span>
                                 {clientSummary.fullName && (
-                                    <span style={{ fontSize: 13, fontWeight: 900, color: '#fff' }}>
+                                    <span style={{ fontSize: 13, fontWeight: 900, color: 'var(--text-main)' }}>
                                         {clientSummary.fullName}
                                     </span>
                                 )}
                             </div>
 
-                            <h2 style={{ fontSize: 17, fontWeight: 900, margin: '2px 0 4px', color: '#fff' }}>
+                            <h2 style={{ fontSize: 17, fontWeight: 900, margin: '2px 0 4px', color: 'var(--text-main)' }}>
                                 {clientSummary.goalLabel}
                             </h2>
 
                             <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                                BMR: {clientSummary.bmr} kcal • TDEE: {clientSummary.tdee} kcal • Preference: {clientSummary.dietaryPreference.toUpperCase()}
+                                BMR: <strong style={{ color: 'var(--text-main)' }}>{clientSummary.bmr} kcal</strong> • PAL: <strong style={{ color: 'var(--accent-green)' }}>{clientSummary.activityMultiplier}x</strong> • TDEE: <strong style={{ color: 'var(--accent-cyan)' }}>{clientSummary.tdee} kcal</strong> • {clientSummary.dietaryPreference.toUpperCase()}
+                            </div>
+                            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>
+                                Mifflin-St Jeor: {clientSummary.bmrFormulaDetail}
                             </div>
                         </div>
 
@@ -93,9 +96,9 @@ export default function AutomatedPlanView({
                                 type="button"
                                 onClick={onRetakeAssessment}
                                 style={{
-                                    background: 'rgba(255, 255, 255, 0.08)',
+                                    background: '#e2e8f0',
                                     border: '1px solid var(--border-color)',
-                                    color: '#fff',
+                                    color: 'var(--text-main)',
                                     padding: '6px 10px',
                                     borderRadius: 8,
                                     fontSize: 10,
@@ -172,7 +175,7 @@ export default function AutomatedPlanView({
                                         textTransform: 'uppercase',
                                         padding: '3px 8px',
                                         borderRadius: 6,
-                                        background: 'rgba(0, 0, 0, 0.4)',
+                                        background: '#fef2f2',
                                         border: '1px solid var(--accent-pink)',
                                         color: 'var(--accent-pink)',
                                     }}
@@ -206,7 +209,7 @@ export default function AutomatedPlanView({
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, textAlign: 'center' }}>
                         {/* Calories */}
-                        <div style={{ background: 'rgba(255,255,255,0.03)', padding: '10px 4px', borderRadius: 10 }}>
+                        <div style={{ background: '#ffffff', padding: '10px 4px', borderRadius: 10 }}>
                             <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--accent-cyan)' }}>
                                 {achievedDailyMacros.calories}
                             </div>
@@ -216,7 +219,7 @@ export default function AutomatedPlanView({
                         </div>
 
                         {/* Protein */}
-                        <div style={{ background: 'rgba(255,255,255,0.03)', padding: '10px 4px', borderRadius: 10 }}>
+                        <div style={{ background: '#ffffff', padding: '10px 4px', borderRadius: 10 }}>
                             <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--accent-green)' }}>
                                 {achievedDailyMacros.proteinG}g
                             </div>
@@ -226,7 +229,7 @@ export default function AutomatedPlanView({
                         </div>
 
                         {/* Carbs */}
-                        <div style={{ background: 'rgba(255,255,255,0.03)', padding: '10px 4px', borderRadius: 10 }}>
+                        <div style={{ background: '#ffffff', padding: '10px 4px', borderRadius: 10 }}>
                             <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--accent-yellow)' }}>
                                 {achievedDailyMacros.carbsG}g
                             </div>
@@ -236,7 +239,7 @@ export default function AutomatedPlanView({
                         </div>
 
                         {/* Fats */}
-                        <div style={{ background: 'rgba(255,255,255,0.03)', padding: '10px 4px', borderRadius: 10 }}>
+                        <div style={{ background: '#ffffff', padding: '10px 4px', borderRadius: 10 }}>
                             <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--accent-pink)' }}>
                                 {achievedDailyMacros.fatG}g
                             </div>
@@ -246,9 +249,9 @@ export default function AutomatedPlanView({
                         </div>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-muted)', marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-                        <span>Total Dietary Fiber: <strong style={{ color: '#fff' }}>{achievedDailyMacros.fiberG}g</strong></span>
-                        <span>Sodium: <strong style={{ color: '#fff' }}>{micronutrientReport.sodiumMg} mg</strong> (Low Sodium)</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-muted)', marginTop: 10, paddingTop: 8, borderTop: '1px solid #e2e8f0' }}>
+                        <span>Total Dietary Fiber: <strong style={{ color: 'var(--text-main)' }}>{achievedDailyMacros.fiberG}g</strong></span>
+                        <span>Sodium: <strong style={{ color: 'var(--text-main)' }}>{micronutrientReport.sodiumMg} mg</strong> (Low Sodium)</span>
                     </div>
                 </Card>
 
@@ -263,8 +266,8 @@ export default function AutomatedPlanView({
                                 flex: 1,
                                 padding: '8px 4px',
                                 borderRadius: 10,
-                                border: selectedTab === tab ? '1px solid var(--accent-cyan)' : '1px solid rgba(255,255,255,0.08)',
-                                background: selectedTab === tab ? 'rgba(0, 212, 255, 0.15)' : 'rgba(255,255,255,0.03)',
+                                border: selectedTab === tab ? '1px solid var(--accent-cyan)' : '1px solid #e2e8f0',
+                                background: selectedTab === tab ? 'rgba(0, 212, 255, 0.15)' : '#ffffff',
                                 color: selectedTab === tab ? 'var(--accent-cyan)' : 'var(--text-muted)',
                                 fontSize: 11,
                                 fontWeight: 800,
@@ -286,7 +289,7 @@ export default function AutomatedPlanView({
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                         <span style={{ fontSize: 20 }}>{meal.icon}</span>
                                         <div>
-                                            <div style={{ fontSize: 14, fontWeight: 800, color: '#fff' }}>
+                                            <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-main)' }}>
                                                 {meal.name}
                                             </div>
                                             <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>
@@ -309,8 +312,8 @@ export default function AutomatedPlanView({
                                         <div
                                             key={item.foodName}
                                             style={{
-                                                background: 'rgba(255, 255, 255, 0.02)',
-                                                border: '1px solid rgba(255, 255, 255, 0.05)',
+                                                background: '#f8fafc',
+                                                border: '1px solid #f1f5f9',
                                                 borderRadius: 8,
                                                 padding: '8px 10px',
                                                 display: 'flex',
@@ -319,7 +322,7 @@ export default function AutomatedPlanView({
                                             }}
                                         >
                                             <div style={{ flex: 1 }}>
-                                                <div style={{ fontSize: 12, fontWeight: 700, color: '#fff' }}>
+                                                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-main)' }}>
                                                     {item.foodName}
                                                 </div>
                                                 <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
@@ -338,9 +341,9 @@ export default function AutomatedPlanView({
                                             </div>
 
                                             <div style={{ textAlign: 'right', fontSize: 10, color: 'var(--text-muted)', minWidth: 65 }}>
-                                                <div>P: <strong style={{ color: '#fff' }}>{item.protein}g</strong></div>
-                                                <div>C: <strong style={{ color: '#fff' }}>{item.carbs}g</strong></div>
-                                                <div>F: <strong style={{ color: '#fff' }}>{item.fat}g</strong></div>
+                                                <div>P: <strong style={{ color: 'var(--text-main)' }}>{item.protein}g</strong></div>
+                                                <div>C: <strong style={{ color: 'var(--text-main)' }}>{item.carbs}g</strong></div>
+                                                <div>F: <strong style={{ color: 'var(--text-main)' }}>{item.fat}g</strong></div>
                                             </div>
                                         </div>
                                     ))}
@@ -370,12 +373,12 @@ export default function AutomatedPlanView({
                             ].map((micro) => (
                                 <div key={micro.name}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 4 }}>
-                                        <span style={{ fontWeight: 700, color: '#fff' }}>{micro.name}</span>
+                                        <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>{micro.name}</span>
                                         <span style={{ color: micro.rdaPct >= 100 ? 'var(--accent-green)' : 'var(--text-muted)' }}>
                                             {micro.achieved} ({micro.rdaPct}% RDA)
                                         </span>
                                     </div>
-                                    <div style={{ height: 6, background: 'rgba(255,255,255,0.06)', borderRadius: 3, overflow: 'hidden' }}>
+                                    <div style={{ height: 6, background: '#e2e8f0', borderRadius: 3, overflow: 'hidden' }}>
                                         <div
                                             style={{
                                                 height: '100%',
@@ -405,7 +408,7 @@ export default function AutomatedPlanView({
                                             borderRadius: 6,
                                             background: 'rgba(255, 64, 129, 0.12)',
                                             border: '1px solid rgba(255, 64, 129, 0.3)',
-                                            color: '#fff',
+                                            color: 'var(--text-main)',
                                         }}
                                     >
                                         {ao}
@@ -434,7 +437,7 @@ export default function AutomatedPlanView({
                                             borderRadius: 8,
                                             padding: '10px 12px',
                                             fontSize: 11,
-                                            color: '#e5e7eb',
+                                            color: 'var(--text-main)',
                                             lineHeight: 1.4,
                                         }}
                                     >
@@ -447,6 +450,18 @@ export default function AutomatedPlanView({
                                 No specific medical contraindications reported. General wellness constraints applied.
                             </div>
                         )}
+
+                        <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--accent-green)', marginTop: 14, marginBottom: 8 }}>
+                            📚 Evidence-Based Research Protocols Applied
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 12 }}>
+                            {clientSummary.researchProtocolsApplied.map((proto, idx) => (
+                                <div key={idx} style={{ fontSize: 11, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                    <span style={{ color: 'var(--accent-green)' }}>✓</span>
+                                    <span>{proto}</span>
+                                </div>
+                            ))}
+                        </div>
 
                         <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                             All portions in this plan were algorithmically cross-referenced against the clinical database maximum allowable grams for Thyroid, Blood Pressure, Senior care, Cholesterol, and Diabetes.

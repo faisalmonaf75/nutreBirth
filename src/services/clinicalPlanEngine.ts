@@ -94,15 +94,21 @@ export interface AutomatedNutritionPlanResult {
     clientSummary: {
         fullName?: string
         bmr: number
+        bmrFormulaDetail: string
+        activityMultiplier: number
+        activityMultiplierLabel: string
         tdee: number
         dailyTargetCalories: number
         macroTargets: MacroTarget
+        proteinPerKg: number
+        isAthlete: boolean
         activeConditions: HealthCondition[]
         dietaryPreference: string
         goalLabel: string
         commitmentScale?: number
         waterIntakeTarget: string
         allergiesApplied: string[]
+        researchProtocolsApplied: string[]
         circadianRhythm: {
             wakeUpTime: string
             bedTime: string
@@ -126,7 +132,7 @@ export interface AutomatedNutritionPlanResult {
 }
 
 // -------------------------------------------------------------
-// 1. Core Biometric & Caloric Assessment
+// 1. Core Biometric & Caloric Assessment (Mifflin-St Jeor, 1990)
 // -------------------------------------------------------------
 export function calculateBMR(weightKg: number, heightCm: number, age: number, sex: 'Male' | 'Female'): number {
     if (sex === 'Male') {
@@ -136,13 +142,51 @@ export function calculateBMR(weightKg: number, heightCm: number, age: number, se
     }
 }
 
-export function calculateTDEE(bmr: number, activityLevel: string): number {
+export function getActivityMultiplier(
+    activityLevel: string,
+    exerciseDaysPerWeek?: number
+): { multiplier: number; label: string; isHighlyActive: boolean } {
     const act = (activityLevel || '').toLowerCase()
     let multiplier = 1.375
-    if (act.includes('sedentary')) multiplier = 1.2
-    else if (act.includes('light')) multiplier = 1.375
-    else if (act.includes('moderate')) multiplier = 1.55
-    else if (act.includes('very active') || act.includes('extremely') || act.includes('athlete')) multiplier = 1.725
+    let label = '1.375x — Lightly Active (1–3 days/wk)'
+
+    if (act.includes('sedentary')) {
+        multiplier = 1.2
+        label = '1.2x — Sedentary (Desk / Minimal Activity)'
+    } else if (act.includes('light')) {
+        multiplier = 1.375
+        label = '1.375x — Lightly Active (1–3 days/wk)'
+    } else if (act.includes('moderate')) {
+        multiplier = 1.55
+        label = '1.55x — Moderately Active (3–5 days/wk)'
+    } else if (act.includes('extremely') || act.includes('2x training')) {
+        multiplier = 1.9
+        label = '1.9x — Extremely Active / Competitive Athlete'
+    } else if (act.includes('very active') || act.includes('highly active') || act.includes('athlete')) {
+        multiplier = 1.725
+        label = '1.725x — Highly Active (6–7 days/wk, ISSN Standard)'
+    }
+
+    // Cross-validate with reported exercise frequency from Q12
+    if (typeof exerciseDaysPerWeek === 'number') {
+        if (exerciseDaysPerWeek >= 6 && multiplier < 1.725) {
+            multiplier = 1.725
+            label = '1.725x — Highly Active (6–7 days/wk, ISSN Standard)'
+        } else if (exerciseDaysPerWeek >= 3 && multiplier < 1.55) {
+            multiplier = 1.55
+            label = '1.55x — Moderately Active (3–5 days/wk)'
+        }
+    }
+
+    return {
+        multiplier,
+        label,
+        isHighlyActive: multiplier >= 1.7,
+    }
+}
+
+export function calculateTDEE(bmr: number, activityLevel: string, exerciseDaysPerWeek?: number): number {
+    const { multiplier } = getActivityMultiplier(activityLevel, exerciseDaysPerWeek)
     return Math.round(bmr * multiplier)
 }
 
@@ -150,9 +194,11 @@ export function calculateMacroTargets(
     tdee: number,
     weightKg: number,
     goal: 'lose_fat' | 'build_muscle' | 'maintain' | 'recomp' = 'lose_fat',
-    conditions: HealthCondition[] = []
+    conditions: HealthCondition[] = [],
+    options?: { isAthlete?: boolean }
 ): MacroTarget {
     let targetCalories = tdee
+    const isAthlete = options?.isAthlete ?? false
 
     if (goal === 'lose_fat') {
         targetCalories = Math.max(1400, tdee - 450)
@@ -161,25 +207,48 @@ export function calculateMacroTargets(
     }
 
     if (conditions.includes('lactating')) {
-        targetCalories += 400
+        // IOM / ICMR Lactation Energy Increment (+450 kcal/day)
+        targetCalories += 450
     }
 
+    // Research-Backed Protein Allocation (ISSN / ADA / ESPEN)
     let proteinPerKg = 1.8
-    if (goal === 'build_muscle' || goal === 'lose_fat') proteinPerKg = 2.0
-    if (conditions.includes('senior')) proteinPerKg = 1.4
+    if (isAthlete) {
+        // ISSN Position Stand (Jäger et al., 2017): 1.4–2.0+ g/kg, up to 2.2 g/kg for athletes
+        proteinPerKg = 2.2
+    } else if (goal === 'build_muscle' || goal === 'lose_fat') {
+        proteinPerKg = 2.0
+    }
+    if (conditions.includes('senior')) {
+        // ESPEN Geriatrics: 1.2–1.5 g/kg for anabolic resistance
+        proteinPerKg = 1.4
+    } else if (conditions.includes('lactating')) {
+        proteinPerKg = Math.max(proteinPerKg, 1.6)
+    }
 
     const proteinG = Math.round(weightKg * proteinPerKg)
     const proteinCals = proteinG * 4
 
+    // Research-Backed Fat Allocation
     let fatPercentage = 0.25
-    if (conditions.includes('high_cholesterol')) fatPercentage = 0.20
+    if (conditions.includes('high_cholesterol')) {
+        // AHA / NCEP ATP III: Total fat ~20-22% with <7% saturated fat
+        fatPercentage = 0.20
+    } else if (isAthlete) {
+        // High-Protein / High-Fat Athletic Protocol (32% healthy MUFA/PUFA/Omega-3 fats for hormone & joint recovery)
+        fatPercentage = 0.32
+    } else if (conditions.includes('diabetes')) {
+        // ADA / Low-GI: Higher healthy fat (30%) blunts postprandial glycemic excursion
+        fatPercentage = 0.30
+    }
+
     const fatCals = targetCalories * fatPercentage
     const fatG = Math.round(fatCals / 9)
 
     const remainingCals = Math.max(200, targetCalories - (proteinCals + fatCals))
     const carbsG = Math.round(remainingCals / 4)
 
-    const fiberG = conditions.includes('diabetes') ? 38 : 30
+    const fiberG = conditions.includes('diabetes') ? 40 : conditions.includes('high_cholesterol') ? 35 : 30
 
     return {
         calories: targetCalories,
@@ -197,7 +266,8 @@ export function filterSuitableFoods(
     foods: ClinicalFoodItem[],
     dietPreference: 'omnivore' | 'vegetarian' | 'vegan' | 'keto',
     conditions: HealthCondition[],
-    allergies: string[] = []
+    allergies: string[] = [],
+    isAthlete: boolean = false
 ): { suitableFoods: ClinicalFoodItem[]; alerts: string[] } {
     const alerts: string[] = []
 
@@ -241,7 +311,7 @@ export function filterSuitableFoods(
             }
         }
 
-        // 3. Clinical Conditions Exclusions
+        // 3. Clinical Conditions Exclusions (Research-Backed)
         if (conditions.includes('high_cholesterol')) {
             if (food.cholesterolFriendly === 'No' || food.cholesterolSafeMaxG === 0) {
                 return false
@@ -250,6 +320,10 @@ export function filterSuitableFoods(
 
         if (conditions.includes('diabetes')) {
             if (food.diabetesFriendly === 'No') {
+                return false
+            }
+            // ADA / Low-GI (GI <= 55) Exclusion: Remove high-GI refined starches & high-GI tropical fruits
+            if (name.includes('white rice') || name.includes('pineapple') || name === 'banana') {
                 return false
             }
         }
@@ -263,24 +337,27 @@ export function filterSuitableFoods(
         return true
     })
 
-    // Clinical Alerts from Database Guidance
+    // Clinical & Research Alerts from Database Guidance
+    if (isAthlete) {
+        alerts.push('🏋️ ISSN Athlete Protocol (High-Protein / High-Fat): Protein calibrated to 2.2 g/kg & healthy fats to 32% kcal; Salmon, Whole Eggs, Chicken, Almonds & Olive Oil prioritized.')
+    }
     if (conditions.includes('diabetes')) {
-        alerts.push('🩺 Diabetes Protocol: Glycemic spikes controlled; grains strictly capped; Cinnamon & Fenugreek added.')
+        alerts.push('🩺 ADA Low-GI Diabetes Protocol: High-GI refined carbs (White Rice, Pineapple, Banana) excluded; Low-GI (≤55) grains (Ragi, Oats, Brown Rice), 40g+ fiber, Cinnamon & Fenugreek added.')
     }
     if (conditions.includes('thyroid')) {
         alerts.push('🦋 Thyroid Protocol: Soya/Tofu portion capped to ≤50g/day; Selenium and Coriander infused.')
     }
     if (conditions.includes('hypertension')) {
-        alerts.push('🫀 Hypertension Protocol: Sodium restricted to safe baseline; Potassium & Magnesium boosted via seeds.')
+        alerts.push('🫀 NHLBI DASH Hypertension Protocol: Sodium restricted to safe baseline; Potassium & Magnesium boosted via seeds.')
     }
     if (conditions.includes('high_cholesterol')) {
-        alerts.push('🧈 Cholesterol Protocol: Red meats excluded (0g limit); high MUFA olive oil and walnuts prioritized.')
+        alerts.push('🧈 AHA/ATP III Cholesterol Protocol: Red meats excluded (0g limit); high MUFA olive oil and walnuts prioritized.')
     }
     if (conditions.includes('lactating')) {
-        alerts.push('🍼 Lactation Protocol: Milk supply galactagogues (Methi, Jeera, Ragi, Flax) and calcium density added.')
+        alerts.push('🍼 IOM/ICMR Lactation Protocol: +450 kcal/day energy increment; milk supply galactagogues (Methi, Jeera, Ragi, Flax) & 1200mg calcium added.')
     }
     if (conditions.includes('senior')) {
-        alerts.push('👴 Senior Care: Highly bioavailable, easily digestible proteins and joint/bone density minerals.')
+        alerts.push('👴 ESPEN Senior Care: 1.4 g/kg bioavailable protein & bone density minerals (Calcium 1200mg / Vit D).')
     }
 
     if (allergies.length > 0 && !allergies.includes('None')) {
@@ -378,17 +455,33 @@ export function generateAutomatedNutritionPlan(
     if (dRest.includes('vegan')) dietaryPreference = 'vegan'
     else if (dRest.includes('vegetarian') || dRest.includes('no meat') || dRest.includes('jain')) dietaryPreference = 'vegetarian'
 
-    // Compute BMR & TDEE
+    // Compute BMR (Mifflin-St Jeor, 1990), Activity Multiplier & TDEE
     const bmr = calculateBMR(weightKg, heightCm, age, sex)
-    const tdee = calculateTDEE(bmr, activityLevel)
-    const targets = calculateMacroTargets(tdee, weightKg, primaryGoal, activeConditions)
+    const bmrFormulaDetail =
+        sex === 'Male'
+            ? `(10 × ${weightKg}kg) + (6.25 × ${heightCm}cm) − (5 × ${age}yr) + 5 = ${bmr} kcal`
+            : `(10 × ${weightKg}kg) + (6.25 × ${heightCm}cm) − (5 × ${age}yr) − 161 = ${bmr} kcal`
 
-    // Filter Foods with Clinical Constraints & Allergies
+    const activityMeta = getActivityMultiplier(activityLevel, input.exerciseDaysPerWeek)
+    const tdee = Math.round(bmr * activityMeta.multiplier)
+
+    const isStrengthOrAthletic =
+        activityMeta.isHighlyActive ||
+        (input.exerciseDaysPerWeek ?? 0) >= 5 ||
+        (Boolean(input.exerciseTypes?.some((t) => t.toLowerCase().includes('strength'))) &&
+            (primaryGoal === 'build_muscle' || primaryGoal === 'recomp'))
+
+    const isAthlete = isStrengthOrAthletic && !activeConditions.includes('senior')
+    const targets = calculateMacroTargets(tdee, weightKg, primaryGoal, activeConditions, { isAthlete })
+    const proteinPerKg = parseFloat((targets.proteinG / Math.max(1, weightKg)).toFixed(1))
+
+    // Filter Foods with Clinical Constraints, Allergies & Research Standards
     const { suitableFoods, alerts } = filterSuitableFoods(
         CLINICAL_FOODS_DATA,
         dietaryPreference,
         activeConditions,
-        allergies
+        allergies,
+        isAthlete
     )
 
     // Lifestyle & Dietary Rhythm Alerts
@@ -606,66 +699,70 @@ export function generateAutomatedNutritionPlan(
         if (avocado) bDinnerItems.push(calculateServing(avocado, 60))
     }
 
-    // ---------------------------------------------------------
-    // Assembly & Calculations
-    // ---------------------------------------------------------
-    const meals: GeneratedMeal[] = [
-        {
-            name: 'Breakfast',
-            time: breakfastTime,
-            icon: '🌅',
-            items: bBreakfastItems,
-            totalCalories: bBreakfastItems.reduce((acc, i) => acc + i.calories, 0),
-            totalProtein: parseFloat(bBreakfastItems.reduce((acc, i) => acc + i.protein, 0).toFixed(1)),
-            totalCarbs: parseFloat(bBreakfastItems.reduce((acc, i) => acc + i.carbs, 0).toFixed(1)),
-            totalFat: parseFloat(bBreakfastItems.reduce((acc, i) => acc + i.fat, 0).toFixed(1)),
-            totalFiber: parseFloat(bBreakfastItems.reduce((acc, i) => acc + i.fiber, 0).toFixed(1)),
-        },
-        {
-            name: 'Mid-Morning Booster',
-            time: midMorningTime,
-            icon: '⚡',
-            items: bMidMorningItems,
-            totalCalories: bMidMorningItems.reduce((acc, i) => acc + i.calories, 0),
-            totalProtein: parseFloat(bMidMorningItems.reduce((acc, i) => acc + i.protein, 0).toFixed(1)),
-            totalCarbs: parseFloat(bMidMorningItems.reduce((acc, i) => acc + i.carbs, 0).toFixed(1)),
-            totalFat: parseFloat(bMidMorningItems.reduce((acc, i) => acc + i.fat, 0).toFixed(1)),
-            totalFiber: parseFloat(bMidMorningItems.reduce((acc, i) => acc + i.fiber, 0).toFixed(1)),
-        },
-        {
-            name: 'Lunch',
-            time: lunchTime,
-            icon: '🥗',
-            items: bLunchItems,
-            totalCalories: bLunchItems.reduce((acc, i) => acc + i.calories, 0),
-            totalProtein: parseFloat(bLunchItems.reduce((acc, i) => acc + i.protein, 0).toFixed(1)),
-            totalCarbs: parseFloat(bLunchItems.reduce((acc, i) => acc + i.carbs, 0).toFixed(1)),
-            totalFat: parseFloat(bLunchItems.reduce((acc, i) => acc + i.fat, 0).toFixed(1)),
-            totalFiber: parseFloat(bLunchItems.reduce((acc, i) => acc + i.fiber, 0).toFixed(1)),
-        },
-        {
-            name: 'Evening Snack',
-            time: eveningTime,
-            icon: '🍵',
-            items: bEveningItems,
-            totalCalories: bEveningItems.reduce((acc, i) => acc + i.calories, 0),
-            totalProtein: parseFloat(bEveningItems.reduce((acc, i) => acc + i.protein, 0).toFixed(1)),
-            totalCarbs: parseFloat(bEveningItems.reduce((acc, i) => acc + i.carbs, 0).toFixed(1)),
-            totalFat: parseFloat(bEveningItems.reduce((acc, i) => acc + i.fat, 0).toFixed(1)),
-            totalFiber: parseFloat(bEveningItems.reduce((acc, i) => acc + i.fiber, 0).toFixed(1)),
-        },
-        {
-            name: 'Restorative Dinner',
-            time: dinnerTime,
-            icon: '🌙',
-            items: bDinnerItems,
-            totalCalories: bDinnerItems.reduce((acc, i) => acc + i.calories, 0),
-            totalProtein: parseFloat(bDinnerItems.reduce((acc, i) => acc + i.protein, 0).toFixed(1)),
-            totalCarbs: parseFloat(bDinnerItems.reduce((acc, i) => acc + i.carbs, 0).toFixed(1)),
-            totalFat: parseFloat(bDinnerItems.reduce((acc, i) => acc + i.fat, 0).toFixed(1)),
-            totalFiber: parseFloat(bDinnerItems.reduce((acc, i) => acc + i.fiber, 0).toFixed(1)),
-        },
+    // Dynamic Calorie-Target Portion Scaling (respecting clinical Safe_Max_g caps)
+    const rawMeals = [
+        { name: 'Breakfast', time: breakfastTime, icon: '🌅', items: bBreakfastItems },
+        { name: 'Mid-Morning Booster', time: midMorningTime, icon: '⚡', items: bMidMorningItems },
+        { name: 'Lunch', time: lunchTime, icon: '🥗', items: bLunchItems },
+        { name: 'Evening Snack', time: eveningTime, icon: '🍵', items: bEveningItems },
+        { name: 'Restorative Dinner', time: dinnerTime, icon: '🌙', items: bDinnerItems },
     ]
+
+    const rawCalories = rawMeals.reduce(
+        (sum, m) => sum + m.items.reduce((s, i) => s + i.calories, 0),
+        0
+    )
+    const rawScale = rawCalories > 0 ? targets.calories / rawCalories : 1
+    const scaleFactor = Math.min(1.85, Math.max(0.75, rawScale))
+
+    const getMaxSafeGrams = (food: ClinicalFoodItem): number => {
+        let cap = 350
+        if (activeConditions.includes('diabetes') && food.diabetesSafeMaxG > 0) {
+            cap = Math.min(cap, food.diabetesSafeMaxG)
+        }
+        if (activeConditions.includes('thyroid') && food.thyroidSafeMaxG > 0) {
+            cap = Math.min(cap, food.thyroidSafeMaxG)
+        }
+        if (activeConditions.includes('hypertension') && food.bpSafeMaxG > 0) {
+            cap = Math.min(cap, food.bpSafeMaxG)
+        }
+        if (activeConditions.includes('high_cholesterol') && food.cholesterolSafeMaxG > 0) {
+            cap = Math.min(cap, food.cholesterolSafeMaxG)
+        }
+        if (activeConditions.includes('senior') && food.seniorSafeMaxG > 0) {
+            cap = Math.min(cap, food.seniorSafeMaxG)
+        }
+        if (activeConditions.includes('lactating') && food.lactationSafeMaxG > 0) {
+            cap = Math.min(cap, food.lactationSafeMaxG)
+        }
+        return cap
+    }
+
+    const meals: GeneratedMeal[] = rawMeals.map((meal) => {
+        const scaledItems = meal.items.map((item) => {
+            const isSpiceOrOil =
+                item.food.category.toLowerCase().includes('spice') ||
+                item.servingGrams <= 10
+            if (isSpiceOrOil) {
+                return item
+            }
+            const targetGrams = Math.round((item.servingGrams * scaleFactor) / 5) * 5
+            const clampedGrams = Math.max(10, Math.min(getMaxSafeGrams(item.food), targetGrams))
+            return calculateServing(item.food, clampedGrams, item.clinicalNote)
+        })
+
+        return {
+            name: meal.name,
+            time: meal.time,
+            icon: meal.icon,
+            items: scaledItems,
+            totalCalories: scaledItems.reduce((acc, i) => acc + i.calories, 0),
+            totalProtein: parseFloat(scaledItems.reduce((acc, i) => acc + i.protein, 0).toFixed(1)),
+            totalCarbs: parseFloat(scaledItems.reduce((acc, i) => acc + i.carbs, 0).toFixed(1)),
+            totalFat: parseFloat(scaledItems.reduce((acc, i) => acc + i.fat, 0).toFixed(1)),
+            totalFiber: parseFloat(scaledItems.reduce((acc, i) => acc + i.fiber, 0).toFixed(1)),
+        }
+    })
 
     const dayCalories = meals.reduce((sum, m) => sum + m.totalCalories, 0)
     const dayProtein = parseFloat(meals.reduce((sum, m) => sum + m.totalProtein, 0).toFixed(1))
@@ -744,19 +841,52 @@ export function generateAutomatedNutritionPlan(
     const weightBasedWater = (weightKg * 0.033).toFixed(1)
     const targetWater = waterIntake ? `${waterIntake} (Target: ${weightBasedWater}L)` : `${weightBasedWater} Liters/day`
 
+    // Evidence-Based Research Protocols Applied
+    const researchProtocolsApplied: string[] = [
+        'Mifflin-St Jeor (1990) Resting Metabolic Rate Equation',
+        `PAL Activity Scaling: ${activityMeta.label}`,
+    ]
+    if (isAthlete) {
+        researchProtocolsApplied.push('ISSN Position Stand: High-Protein (2.2 g/kg) & High Healthy Fat (32% kcal) for Athletes')
+    }
+    if (activeConditions.includes('diabetes')) {
+        researchProtocolsApplied.push('ADA Standards of Care: Low-GI (≤55) Carbohydrate Filter & 40g+ Fiber')
+    }
+    if (activeConditions.includes('hypertension')) {
+        researchProtocolsApplied.push('NHLBI DASH Protocol: Sodium Restriction & High K⁺/Mg²⁺ Density')
+    }
+    if (activeConditions.includes('high_cholesterol')) {
+        researchProtocolsApplied.push('AHA / NCEP ATP III: Zero Red Meat & <20% Fat Lipid Optimization')
+    }
+    if (activeConditions.includes('thyroid')) {
+        researchProtocolsApplied.push('Clinical Endocrinology: Goitrogenic Soy Cap (≤50g/day) & Selenium/Zinc')
+    }
+    if (activeConditions.includes('lactating')) {
+        researchProtocolsApplied.push('IOM / ICMR Guidelines: +450 kcal Lactation Increment & Galactagogues')
+    }
+    if (activeConditions.includes('senior')) {
+        researchProtocolsApplied.push('ESPEN Geriatric Guidelines: 1.4 g/kg Bioavailable Protein & Bone Minerals')
+    }
+
     return {
         clientSummary: {
             fullName: fullName || 'Valued Client',
             bmr,
+            bmrFormulaDetail,
+            activityMultiplier: activityMeta.multiplier,
+            activityMultiplierLabel: activityMeta.label,
             tdee,
             dailyTargetCalories: targets.calories,
             macroTargets: targets,
+            proteinPerKg,
+            isAthlete,
             activeConditions,
             dietaryPreference,
             goalLabel: primaryNutritionGoal || goalTitles[primaryGoal] || 'Nutritional Protocol',
             commitmentScale,
             waterIntakeTarget: targetWater,
             allergiesApplied: allergies.filter((a) => a !== 'None'),
+            researchProtocolsApplied,
             circadianRhythm: {
                 wakeUpTime,
                 bedTime,

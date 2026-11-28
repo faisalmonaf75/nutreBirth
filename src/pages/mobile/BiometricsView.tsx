@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import Card from '../../components/common/Card'
 import Button from '../../components/common/Button'
+import BrandLogo from '../../components/common/BrandLogo'
 import LiveHeartRateMeter from '../../components/wearables/LiveHeartRateMeter'
 import LiveMetricsGrid from '../../components/wearables/LiveMetricsGrid'
 import DeviceConnectionModal from '../../components/wearables/DeviceConnectionModal'
@@ -39,19 +40,22 @@ export default function BiometricsView() {
     return (
         <div className="view-container">
             <header className="header">
-                <div>
-                    <h1 style={{ fontSize: 20 }}>Biometrics & Wearables</h1>
-                    <span
-                        style={{
-                            fontSize: 10,
-                            color: activeDevice ? 'var(--accent-green)' : 'var(--accent-cyan)',
-                            textTransform: 'uppercase',
-                            fontWeight: 800,
-                            letterSpacing: '0.5px',
-                        }}
-                    >
-                        {activeDevice ? `● ${activeDevice.name} Live Sync` : '○ No Hardware Connected'}
-                    </span>
+                <div className="header-left">
+                    <BrandLogo size={36} />
+                    <div>
+                        <h1 style={{ fontSize: 20 }}>Biometrics &amp; Wearables</h1>
+                        <span
+                            style={{
+                                fontSize: 10,
+                                color: activeDevice ? 'var(--accent-green)' : 'var(--accent-cyan)',
+                                textTransform: 'uppercase',
+                                fontWeight: 800,
+                                letterSpacing: '0.5px',
+                            }}
+                        >
+                            {activeDevice ? `● ${activeDevice.name} Live Sync` : '○ No Hardware Connected'}
+                        </span>
+                    </div>
                 </div>
                 <button
                     type="button"

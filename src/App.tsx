@@ -15,6 +15,7 @@ import BiometricsView from './pages/mobile/BiometricsView'
 import LogisticsView from './pages/mobile/LogisticsView'
 import CoachChatView from './pages/mobile/CoachChatView'
 import BookingPortalView from './pages/mobile/BookingPortalView'
+import CoachPortalView from './pages/coach/CoachPortalView'
 
 // Sub-Pages & Modals
 import PlansSubscriptionView from './pages/mobile/PlansSubscriptionView'
@@ -39,6 +40,7 @@ type ScreenState =
     | 'plans'
     | 'support'
     | 'clinicalPlan'
+    | 'coachPortal'
 
 export default function App() {
     const [screen, setScreen] = useState<ScreenState>('login')
@@ -118,7 +120,13 @@ export default function App() {
         const phone = typeof user === 'string' ? user : user.phone
         const name = typeof user === 'string' ? '' : user.name
         const email = typeof user === 'string' ? '' : user.email
+        const role = typeof user === 'string' ? 'client' : (user.role || 'client')
         
+        if (role === 'coach') {
+            setScreen('coachPortal')
+            return
+        }
+
         db.profile
             .update('local', { phone, name, email })
             .catch(() => db.profile.put({ id: 'local', heightCm: 178, weightKg: 76, activityLevel: 'moderate', phone, name, email }))
@@ -260,11 +268,21 @@ export default function App() {
                             onRetakeOnboarding={() => setScreen('login')}
                         />
                     )}
-                    {activeTab === 'chat' && <CoachChatView />}
+                    {activeTab === 'chat' && <CoachChatView intake={intakeData} />}
                 </>
             )}
 
-            {/* 7. Sub-Screens */}
+            {/* 7. Sub-Screens & Coach Portal */}
+            {screen === 'coachPortal' && (
+                <CoachPortalView
+                    localIntake={intakeData}
+                    onSwitchToClient={() => {
+                        setScreen('main')
+                        setActiveTab('hub')
+                    }}
+                    onSignOut={() => setScreen('login')}
+                />
+            )}
             {screen === 'plans' && (
                 <PlansSubscriptionView onBack={() => setScreen('main')} />
             )}

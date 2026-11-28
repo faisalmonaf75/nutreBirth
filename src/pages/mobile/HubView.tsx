@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Card from '../../components/common/Card'
 import RuleBadge from '../../components/common/RuleBadge'
+import BrandLogo from '../../components/common/BrandLogo'
 import { getProtocolData } from '../../services/protocolEngine'
+import { generateAutomatedNutritionPlan } from '../../services/clinicalPlanEngine'
 import { wearableService } from '../../services/wearableService'
 import type { TrackId, IntakeDiagnostics, CheckInRecord, BiometricTelemetry, WearableDevice } from '../../types'
 
@@ -49,33 +51,68 @@ export default function HubView({
     const activeDevice = connectedDevices.find((d) => d.isStreaming) || connectedDevices[0]
     const hrZone = wearableService.getHeartRateZone(telemetry.heartRate)
 
+    const automatedPlan = useMemo(() => {
+        return generateAutomatedNutritionPlan({
+            fullName: intake?.fullName || 'faisalmonaf75',
+            age: intake?.age || 29,
+            sex: (intake?.sex as 'Male' | 'Female') || 'Male',
+            weightKg: intake?.weightKg || 76,
+            heightCm: intake?.heightCm || 178,
+            activityLevel: intake?.activityLevel || 'Moderately Active (Moderate exercise 3-5 days/week)',
+            dietaryPreference: (intake?.dietaryPreference as any) || 'omnivore',
+            primaryGoal: intake?.primaryGoal || 'lose_fat',
+            primaryNutritionGoal: intake?.primaryNutritionGoal,
+            commitmentScale: intake?.commitmentScale,
+            healthConditions: intake?.healthConditions || [],
+            medicalConditionsText: intake?.medicalConditionsText,
+            medicationsText: intake?.medications,
+            allergies: intake?.allergies || [],
+            exerciseDaysPerWeek: intake?.exerciseDaysPerWeek,
+            exerciseTypes: intake?.exerciseTypes,
+            consumptionFrequency: intake?.consumptionFrequency,
+            wakeUpTime: intake?.wakeUpTime,
+            bedTime: intake?.bedtime,
+            waterIntake: intake?.waterIntake,
+            dietaryRestrictionsText: intake?.culturalRestrictions,
+        })
+    }, [intake])
+
     const activeDailyTargets = (isRefeedDay && refeedTargets)
         ? refeedTargets
-        : protocol.dailyTargets
+        : {
+            calories: automatedPlan.clientSummary.dailyTargetCalories,
+            protein: automatedPlan.clientSummary.macroTargets.proteinG,
+            carbs: automatedPlan.clientSummary.macroTargets.carbsG,
+            fat: automatedPlan.clientSummary.macroTargets.fatG,
+            fiber: automatedPlan.clientSummary.macroTargets.fiberG,
+        }
 
     return (
         <div className="view-container">
             <header className="header">
-                <div>
-                    <h1 style={{ fontSize: 20 }}>NutReBirth Hub</h1>
-                    <span
-                        style={{
-                            fontSize: 10,
-                            color: 'var(--accent-cyan)',
-                            textTransform: 'uppercase',
-                            fontWeight: 800,
-                            letterSpacing: '0.5px',
-                        }}
-                    >
-                        {protocol.title}
-                    </span>
+                <div className="header-left">
+                    <BrandLogo size={38} />
+                    <div>
+                        <h1 style={{ fontSize: 20 }}>NutReBirth Hub</h1>
+                        <span
+                            style={{
+                                fontSize: 10,
+                                color: 'var(--accent-cyan)',
+                                textTransform: 'uppercase',
+                                fontWeight: 800,
+                                letterSpacing: '0.5px',
+                            }}
+                        >
+                            {protocol.title}
+                        </span>
+                    </div>
                 </div>
                 {onRetakeTriage && (
                     <button
                         type="button"
                         onClick={onRetakeTriage}
                         style={{
-                            background: 'rgba(255, 255, 255, 0.08)',
+                            background: '#e2e8f0',
                             border: '1px solid var(--border-color)',
                             color: 'var(--text-muted)',
                             padding: '6px 10px',
@@ -95,8 +132,8 @@ export default function HubView({
                 {activeDevice && (
                     <div
                         style={{
-                            background: 'rgba(255, 255, 255, 0.04)',
-                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                            background: '#f8fafc',
+                            border: '1px solid #cbd5e1',
                             borderRadius: 12,
                             padding: '8px 12px',
                             marginBottom: 14,
@@ -117,7 +154,7 @@ export default function HubView({
                                     boxShadow: '0 0 6px var(--accent-green)',
                                 }}
                             />
-                            <span style={{ fontWeight: 700, color: '#e5e7eb' }}>
+                            <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>
                                 {activeDevice.name}
                             </span>
                         </div>
@@ -152,7 +189,7 @@ export default function HubView({
                             <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--accent-cyan)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
                                 🔔 Weekly Check-In Protocol
                             </div>
-                            <div style={{ fontSize: 12, color: '#e5e7eb', marginTop: 2, fontWeight: 600 }}>
+                            <div style={{ fontSize: 12, color: 'var(--text-main)', marginTop: 2, fontWeight: 600 }}>
                                 {latestCheckIn
                                     ? `Last Log: ${latestCheckIn.weightKg}kg • ${latestCheckIn.waistCm}cm (${latestCheckIn.verdictTitle})`
                                     : 'Log fasted weight & navel waist metrics'}
@@ -195,7 +232,7 @@ export default function HubView({
                             <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--accent-green)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
                                 🥗 Automated Nutrition Plan
                             </div>
-                            <div style={{ fontSize: 12, color: '#e5e7eb', marginTop: 2, fontWeight: 700 }}>
+                            <div style={{ fontSize: 12, color: 'var(--text-main)', marginTop: 2, fontWeight: 700 }}>
                                 View Personalized Clinical Diet Plan
                             </div>
                             <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
@@ -254,7 +291,7 @@ export default function HubView({
                                 {isRefeedDay ? 'ACTIVE (Refeed)' : 'Toggle ON'}
                             </button>
                         </div>
-                        <p style={{ fontSize: 11, color: '#e5e7eb', margin: 0, lineHeight: 1.4 }}>
+                        <p style={{ fontSize: 11, color: 'var(--text-main)', margin: 0, lineHeight: 1.4 }}>
                             {isRefeedDay
                                 ? `+${refeedTargets.extraCarbsG}g Carbs active to reset leptin and lower cortisol. Enjoy the extra rice and potatoes.`
                                 : 'Deficit day mode. Tap "Toggle ON" to switch your plate to weekend refeed targets.'}
@@ -263,17 +300,17 @@ export default function HubView({
                 )}
 
                 <div className="db-badge">
-                    Integrations: Master_Nutrition.xlsx &amp; Exercise_DB.xlsx
+                    Mifflin-St Jeor (1990) &amp; 56-Food Clinical Database Active
                 </div>
 
-                {/* Daily Targets Summary Card */}
+                {/* Daily Targets & Mifflin-St Jeor Metabolic Breakdown Card */}
                 <Card gradient borderColor="var(--accent-cyan)" style={{ marginBottom: 20 }}>
                     <div
                         style={{
                             display: 'flex',
                             justifyContent: 'space-between',
                             alignItems: 'flex-end',
-                            marginBottom: 8,
+                            marginBottom: 10,
                         }}
                     >
                         <div>
@@ -286,7 +323,9 @@ export default function HubView({
                                     letterSpacing: '0.8px',
                                 }}
                             >
-                                {isRefeedDay ? 'Refeed Day Targets (TDEE Maintenance)' : 'Daily Targets (Deficit Engine)'}
+                                {isRefeedDay
+                                    ? 'Refeed Day Targets (TDEE Maintenance)'
+                                    : `${automatedPlan.clientSummary.goalLabel}`}
                             </div>
                             <div
                                 style={{
@@ -299,13 +338,13 @@ export default function HubView({
                             >
                                 {activeDailyTargets.calories.toLocaleString()}{' '}
                                 <span style={{ fontSize: 13, color: '#9ca3af', fontWeight: 600 }}>
-                                    Kcal
+                                    Kcal / day
                                 </span>
                             </div>
                         </div>
                         <div style={{ textAlign: 'right' }}>
                             <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-green)' }}>
-                                P: {activeDailyTargets.protein}g
+                                P: {activeDailyTargets.protein}g ({automatedPlan.clientSummary.proteinPerKg} g/kg)
                             </div>
                             <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-cyan)' }}>
                                 C: {activeDailyTargets.carbs}g {isRefeedDay && refeedTargets ? `(+${refeedTargets.extraCarbsG}g)` : ''}
@@ -315,37 +354,101 @@ export default function HubView({
                             </div>
                         </div>
                     </div>
-                </Card>
 
-                {/* Today's Nutrition Plan */}
-                <div className="section-title">
-                    {isRefeedDay ? "Today's Nutrition Plan (Refeed Gram Weights)" : "Today's Nutrition Plan"}
-                </div>
-                <div style={{ marginBottom: 20 }}>
-                    {protocol.mealPlans.map((m, idx) => {
-                        let displayedQty = m.qty
-                        if (isRefeedDay && refeedTargets) {
-                            if (m.qty.includes('Rice')) {
-                                displayedQty = displayedQty.replace(/100g Rice/, '220g Rice (High-Carb Refeed)')
-                            }
-                            if (m.qty.includes('Sweet Potato')) {
-                                displayedQty = displayedQty.replace(/200g Sweet Potato/, '300g Sweet Potato (Glycogen Spike)')
-                            }
-                            if (m.qty.includes('Quinoa')) {
-                                displayedQty = displayedQty.replace(/50g Quinoa/, '110g Quinoa (Carb Load)')
-                            }
-                        }
+                    {/* Mifflin-St Jeor BMR, PAL Multiplier & TDEE Row */}
+                    <div
+                        style={{
+                            background: '#f8fafc',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: 10,
+                            padding: '10px 12px',
+                            marginTop: 8,
+                        }}
+                    >
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, textAlign: 'center', marginBottom: 6 }}>
+                            <div>
+                                <div style={{ fontSize: 9, color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
+                                    Mifflin BMR
+                                </div>
+                                <div style={{ fontSize: 14, fontWeight: 900, color: 'var(--text-main)' }}>
+                                    {automatedPlan.clientSummary.bmr} kcal
+                                </div>
+                            </div>
+                            <div>
+                                <div style={{ fontSize: 9, color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
+                                    Activity PAL
+                                </div>
+                                <div style={{ fontSize: 14, fontWeight: 900, color: 'var(--accent-green)' }}>
+                                    {automatedPlan.clientSummary.activityMultiplier}x
+                                </div>
+                            </div>
+                            <div>
+                                <div style={{ fontSize: 9, color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
+                                    TDEE
+                                </div>
+                                <div style={{ fontSize: 14, fontWeight: 900, color: 'var(--accent-cyan)' }}>
+                                    {automatedPlan.clientSummary.tdee} kcal
+                                </div>
+                            </div>
+                        </div>
+                        <div style={{ fontSize: 10, color: 'var(--text-muted)', textAlign: 'center', borderTop: '1px solid #e2e8f0', paddingTop: 6 }}>
+                            {automatedPlan.clientSummary.bmrFormulaDetail}
+                        </div>
+                    </div>
 
-                        return (
-                            <div
-                                key={idx}
-                                className="card"
+                    {/* Active Research & Clinical Protocol Badges */}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 10 }}>
+                        {automatedPlan.clientSummary.isAthlete && (
+                            <span
                                 style={{
-                                    padding: '14px',
-                                    marginBottom: 10,
-                                    borderLeft: `3px solid ${isRefeedDay ? 'var(--accent-cyan)' : 'var(--accent-cyan)'}`,
+                                    fontSize: 9,
+                                    fontWeight: 800,
+                                    padding: '3px 7px',
+                                    borderRadius: 6,
+                                    background: 'rgba(0, 255, 136, 0.15)',
+                                    border: '1px solid var(--accent-green)',
+                                    color: 'var(--accent-green)',
                                 }}
                             >
+                                🏋️ ISSN Athlete High-Protein / High-Fat
+                            </span>
+                        )}
+                        {automatedPlan.clientSummary.activeConditions.map((cond) => (
+                            <span
+                                key={cond}
+                                style={{
+                                    fontSize: 9,
+                                    fontWeight: 800,
+                                    textTransform: 'uppercase',
+                                    padding: '3px 7px',
+                                    borderRadius: 6,
+                                    background: 'rgba(255, 64, 129, 0.15)',
+                                    border: '1px solid var(--accent-pink)',
+                                    color: 'var(--accent-pink)',
+                                }}
+                            >
+                                ● {cond.replace('_', ' ')} Filter
+                            </span>
+                        ))}
+                    </div>
+                </Card>
+
+                {/* Today's Nutrition Plan (Live Filtered from 56-Food Master DB) */}
+                <div className="section-title">
+                    {isRefeedDay ? "Today's Nutrition Plan (Refeed Gram Weights)" : "Today's Personalized Meal Plan"}
+                </div>
+                <div style={{ marginBottom: 20 }}>
+                    {automatedPlan.meals.map((meal, idx) => (
+                        <div
+                            key={idx}
+                            className="card"
+                            style={{
+                                padding: '14px',
+                                marginBottom: 10,
+                                borderLeft: '3px solid var(--accent-cyan)',
+                            }}
+                        >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                                 <div
                                     style={{
                                         fontSize: 10,
@@ -354,27 +457,44 @@ export default function HubView({
                                         textTransform: 'uppercase',
                                     }}
                                 >
-                                    {m.meal}
+                                    {meal.icon} {meal.name} • {meal.time}
                                 </div>
-                                <div style={{ fontSize: 14, fontWeight: 700, margin: '5px 0' }}>
-                                    {m.food}
-                                </div>
-                                <div
-                                    style={{
-                                        fontSize: 11,
-                                        color: 'var(--accent-green)',
-                                        fontWeight: 700,
-                                        marginBottom: 6,
-                                    }}
-                                >
-                                    ⚖️ {displayedQty}
-                                </div>
-                                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                                    {m.macros}
+                                <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--text-main)' }}>
+                                    {meal.totalCalories} kcal
                                 </div>
                             </div>
-                        )
-                    })}
+
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 8 }}>
+                                {meal.items.map((item, iIdx) => {
+                                    const refeedBoosted =
+                                        isRefeedDay &&
+                                        refeedTargets &&
+                                        (item.food.name.includes('Rice') || item.food.name.includes('Oats') || item.food.name.includes('Roti'))
+                                    const displayGrams = refeedBoosted ? Math.round(item.servingGrams * 1.6) : item.servingGrams
+
+                                    return (
+                                        <div key={iIdx} style={{ fontSize: 12, color: 'var(--text-main)', display: 'flex', justifyContent: 'space-between' }}>
+                                            <span>
+                                                • <strong>{item.food.name}</strong>
+                                                {item.clinicalNote && (
+                                                    <span style={{ display: 'block', fontSize: 9, color: 'var(--accent-cyan)', marginLeft: 10 }}>
+                                                        {item.clinicalNote}
+                                                    </span>
+                                                )}
+                                            </span>
+                                            <span style={{ color: 'var(--accent-green)', fontWeight: 700, flexShrink: 0, marginLeft: 8 }}>
+                                                {displayGrams}g {refeedBoosted ? '(Refeed)' : ''}
+                                            </span>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+
+                            <div style={{ fontSize: 10, color: 'var(--text-muted)', borderTop: '1px solid #e2e8f0', paddingTop: 6 }}>
+                                P: <strong style={{ color: 'var(--text-main)' }}>{meal.totalProtein}g</strong> • C: <strong style={{ color: 'var(--text-main)' }}>{meal.totalCarbs}g</strong> • F: <strong style={{ color: 'var(--text-main)' }}>{meal.totalFat}g</strong> • Fiber: <strong style={{ color: 'var(--text-main)' }}>{meal.totalFiber}g</strong>
+                            </div>
+                        </div>
+                    ))}
                 </div>
 
                 {/* Today's Workout Plan */}
@@ -439,7 +559,7 @@ export default function HubView({
                             }}
                         >
                             <RuleBadge type={rule.type} color={rule.color} />
-                            <span style={{ color: '#e5e7eb' }}>{rule.text}</span>
+                            <span style={{ color: 'var(--text-main)' }}>{rule.text}</span>
                         </div>
                     ))}
                 </Card>
@@ -461,7 +581,7 @@ export default function HubView({
                             }}
                         >
                             <RuleBadge type={rule.type} color={rule.color} />
-                            <span style={{ color: '#e5e7eb' }}>{rule.text}</span>
+                            <span style={{ color: 'var(--text-main)' }}>{rule.text}</span>
                         </div>
                     ))}
                 </Card>

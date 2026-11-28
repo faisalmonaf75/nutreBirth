@@ -1,12 +1,14 @@
 import React, { useState } from 'react'
 import Button from '../../components/common/Button'
 import { StyledInput } from '../../components/common/StyledInput'
+import BrandLogo from '../../components/common/BrandLogo'
 
 export interface LoginUserData {
     name?: string
     email?: string
     phone: string
     isNewUser?: boolean
+    role?: 'client' | 'coach'
 }
 
 interface LoginViewProps {
@@ -15,6 +17,7 @@ interface LoginViewProps {
 }
 
 export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
+    const [role, setRole] = useState<'client' | 'coach'>('client')
     const [mode, setMode] = useState<'signin' | 'signup'>('signin')
     
     // Sign In state
@@ -39,6 +42,7 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                 email: isEmail ? loginIdentifier : undefined,
                 phone: !isEmail ? loginIdentifier : '+91 98765 43210',
                 isNewUser: false,
+                role,
             })
         }
     }
@@ -51,21 +55,29 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                 email: signupEmail.trim() || undefined,
                 phone: signupPhone.trim() || '+91 98765 43210',
                 isNewUser: true,
+                role,
             })
         }
     }
 
-    const handleQuickDemo = () => {
+    const handleQuickDemo = (demoRole: 'client' | 'coach' = role) => {
         onLogin({
-            name: 'faisalmonaf75',
-            email: 'faisalmonaf75@gmail.com',
-            phone: '+1 (555) 019-2834',
+            name: demoRole === 'coach' ? 'Coach Arjun Mehta' : 'faisalmonaf75',
+            email: demoRole === 'coach' ? 'arjun.coach@nutrebirth.com' : 'faisalmonaf75@gmail.com',
+            phone: '+91 98765 43210',
             isNewUser: false,
+            role: demoRole,
         })
     }
 
     return (
-        <div className="view-container no-nav" style={{ minHeight: '100vh', background: 'radial-gradient(circle at 50% 10%, rgba(0, 212, 255, 0.08) 0%, #0b0f19 75%)' }}>
+        <div
+            className="view-container no-nav"
+            style={{
+                minHeight: '100vh',
+                background: 'linear-gradient(155deg, #bbf7d0 0%, #bae6fd 50%, #fde68a 100%)',
+            }}
+        >
             <div
                 className="content"
                 style={{
@@ -73,30 +85,16 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                     flexDirection: 'column',
                     justifyContent: 'center',
                     minHeight: '100%',
-                    paddingTop: 36,
+                    paddingTop: 32,
                     paddingBottom: 40,
                     maxWidth: 440,
                     margin: '0 auto',
                 }}
             >
                 {/* Brand Header */}
-                <div style={{ textAlign: 'center', marginBottom: 28 }}>
-                    <div
-                        style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: 58,
-                            height: 58,
-                            borderRadius: 18,
-                            background: 'linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 255, 136, 0.15))',
-                            border: '1px solid rgba(0, 212, 255, 0.4)',
-                            boxShadow: '0 0 24px rgba(0, 212, 255, 0.25)',
-                            marginBottom: 12,
-                            fontSize: 28,
-                        }}
-                    >
-                        🧬
+                <div style={{ textAlign: 'center', marginBottom: 24 }}>
+                    <div style={{ marginBottom: 12 }}>
+                        <BrandLogo size={78} />
                     </div>
                     <h1
                         style={{
@@ -104,16 +102,62 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                             fontWeight: 900,
                             letterSpacing: '-0.8px',
                             margin: 0,
-                            background: 'linear-gradient(90deg, #ffffff 30%, var(--accent-cyan) 100%)',
+                            background: 'linear-gradient(90deg, var(--accent-green) 0%, var(--accent-blue) 60%, var(--accent-yellow) 100%)',
                             WebkitBackgroundClip: 'text',
                             WebkitTextFillColor: 'transparent',
                         }}
                     >
                         NutReBirth
                     </h1>
-                    <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 6, fontWeight: 500 }}>
-                        Precision Longevity & Clinical Nutrition System
+                    <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 6, fontWeight: 700 }}>
+                        Precision Nutrition &amp; Exercise Ecosystem
                     </p>
+                    <p style={{ color: 'var(--accent-green)', fontSize: 10, marginTop: 3, fontWeight: 700, letterSpacing: '0.3px' }}>
+                        Strong Mother &amp; Strong Baby • Nourished Strength &amp; Generational Rebirth
+                    </p>
+                </div>
+
+                {/* Role Selector: Client End vs Coach End */}
+                <div
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1fr 1fr',
+                        gap: 8,
+                        marginBottom: 12,
+                    }}
+                >
+                    <button
+                        type="button"
+                        onClick={() => setRole('client')}
+                        style={{
+                            padding: '10px 8px',
+                            borderRadius: 12,
+                            border: role === 'client' ? '2px solid var(--accent-green)' : '1px solid #cbd5e1',
+                            background: role === 'client' ? '#ecfdf5' : '#ffffff',
+                            color: role === 'client' ? 'var(--accent-green)' : 'var(--text-muted)',
+                            fontSize: 12,
+                            fontWeight: 800,
+                            cursor: 'pointer',
+                        }}
+                    >
+                        👤 Client Portal
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setRole('coach')}
+                        style={{
+                            padding: '10px 8px',
+                            borderRadius: 12,
+                            border: role === 'coach' ? '2px solid var(--accent-blue)' : '1px solid #cbd5e1',
+                            background: role === 'coach' ? '#eff6ff' : '#ffffff',
+                            color: role === 'coach' ? 'var(--accent-blue)' : 'var(--text-muted)',
+                            fontSize: 12,
+                            fontWeight: 800,
+                            cursor: 'pointer',
+                        }}
+                    >
+                        🩺 Coach / Admin End
+                    </button>
                 </div>
 
                 {/* Mode Selector Tabs */}
@@ -121,11 +165,11 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                     style={{
                         display: 'grid',
                         gridTemplateColumns: '1fr 1fr',
-                        background: 'rgba(255, 255, 255, 0.04)',
+                        background: '#ffffff',
                         padding: 4,
                         borderRadius: 12,
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
-                        marginBottom: 24,
+                        border: '1.5px solid #cbd5e1',
+                        marginBottom: 20,
                     }}
                 >
                     <button
@@ -136,12 +180,12 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                             borderRadius: 9,
                             border: 'none',
                             fontSize: 13,
-                            fontWeight: 700,
+                            fontWeight: 800,
                             cursor: 'pointer',
                             transition: 'all 0.2s ease',
-                            background: mode === 'signin' ? 'var(--accent-cyan)' : 'transparent',
-                            color: mode === 'signin' ? '#0b0f19' : 'var(--text-muted)',
-                            boxShadow: mode === 'signin' ? '0 2px 10px rgba(0, 212, 255, 0.3)' : 'none',
+                            background: mode === 'signin' ? 'linear-gradient(90deg, var(--accent-green), var(--accent-cyan))' : 'transparent',
+                            color: mode === 'signin' ? '#ffffff' : 'var(--text-muted)',
+                            boxShadow: mode === 'signin' ? '0 3px 10px rgba(5, 150, 105, 0.25)' : 'none',
                         }}
                     >
                         Sign In
@@ -154,12 +198,12 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                             borderRadius: 9,
                             border: 'none',
                             fontSize: 13,
-                            fontWeight: 700,
+                            fontWeight: 800,
                             cursor: 'pointer',
                             transition: 'all 0.2s ease',
-                            background: mode === 'signup' ? 'var(--accent-cyan)' : 'transparent',
-                            color: mode === 'signup' ? '#0b0f19' : 'var(--text-muted)',
-                            boxShadow: mode === 'signup' ? '0 2px 10px rgba(0, 212, 255, 0.3)' : 'none',
+                            background: mode === 'signup' ? 'linear-gradient(90deg, var(--accent-green), var(--accent-cyan))' : 'transparent',
+                            color: mode === 'signup' ? '#ffffff' : 'var(--text-muted)',
+                            boxShadow: mode === 'signup' ? '0 3px 10px rgba(5, 150, 105, 0.25)' : 'none',
                         }}
                     >
                         Create Account
@@ -169,12 +213,11 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                 {/* Form Card */}
                 <div
                     style={{
-                        background: 'rgba(18, 25, 38, 0.85)',
-                        backdropFilter: 'blur(16px)',
-                        border: '1px solid rgba(255, 255, 255, 0.09)',
+                        background: '#ffffff',
+                        border: '1.5px solid #d1fae5',
                         borderRadius: 20,
                         padding: '24px 20px',
-                        boxShadow: '0 16px 36px rgba(0, 0, 0, 0.4)',
+                        boxShadow: '0 14px 32px rgba(15, 23, 42, 0.08)',
                     }}
                 >
                     {mode === 'signin' ? (
@@ -294,7 +337,7 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                                         required
                                     />
                                     <span>
-                                        I agree to NutReBirth's <strong style={{ color: '#fff' }}>Terms of Service</strong> and clinical data encryption policies.
+                                        I agree to NutReBirth's <strong style={{ color: 'var(--text-main)' }}>Terms of Service</strong> and clinical data encryption policies.
                                     </span>
                                 </label>
                             </div>
@@ -315,17 +358,17 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                                 margin: '0 0 16px',
                             }}
                         >
-                            <div style={{ flex: 1, height: 1, background: 'rgba(255, 255, 255, 0.08)' }} />
+                            <div style={{ flex: 1, height: 1, background: '#e2e8f0' }} />
                             <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.5px' }}>
                                 OR CONTINUE WITH
                             </span>
-                            <div style={{ flex: 1, height: 1, background: 'rgba(255, 255, 255, 0.08)' }} />
+                            <div style={{ flex: 1, height: 1, background: '#e2e8f0' }} />
                         </div>
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                             <button
                                 type="button"
-                                onClick={onGoogleLogin || handleQuickDemo}
+                                onClick={onGoogleLogin || (() => handleQuickDemo(role))}
                                 style={{
                                     display: 'flex',
                                     alignItems: 'center',
@@ -334,9 +377,9 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                                     width: '100%',
                                     padding: '11px 16px',
                                     borderRadius: 12,
-                                    background: 'rgba(255, 255, 255, 0.05)',
-                                    border: '1px solid rgba(255, 255, 255, 0.12)',
-                                    color: '#fff',
+                                    background: '#f8fafc',
+                                    border: '1.5px solid #cbd5e1',
+                                    color: 'var(--text-main)',
                                     fontSize: 13,
                                     fontWeight: 700,
                                     cursor: 'pointer',
@@ -366,7 +409,7 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
 
                             <button
                                 type="button"
-                                onClick={handleQuickDemo}
+                                onClick={() => handleQuickDemo('client')}
                                 style={{
                                     display: 'flex',
                                     alignItems: 'center',
@@ -375,15 +418,37 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                                     width: '100%',
                                     padding: '11px 16px',
                                     borderRadius: 12,
-                                    background: 'linear-gradient(90deg, rgba(0, 212, 255, 0.1), rgba(0, 255, 136, 0.1))',
-                                    border: '1px solid rgba(0, 212, 255, 0.3)',
-                                    color: 'var(--accent-cyan)',
+                                    background: 'linear-gradient(90deg, #fefce8, #ecfdf5)',
+                                    border: '1.5px solid var(--accent-gold)',
+                                    color: '#b45309',
                                     fontSize: 13,
-                                    fontWeight: 700,
+                                    fontWeight: 800,
                                     cursor: 'pointer',
                                 }}
                             >
-                                ⚡ Instant Demo / Guest Client Access
+                                ⚡ Instant Demo as Client
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => handleQuickDemo('coach')}
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: 8,
+                                    width: '100%',
+                                    padding: '11px 16px',
+                                    borderRadius: 12,
+                                    background: 'linear-gradient(90deg, #eff6ff, #ecfdf5)',
+                                    border: '1.5px solid var(--accent-blue)',
+                                    color: 'var(--accent-blue)',
+                                    fontSize: 13,
+                                    fontWeight: 800,
+                                    cursor: 'pointer',
+                                }}
+                            >
+                                🩺 Open Coach / Admin Portal
                             </button>
                         </div>
                     </div>

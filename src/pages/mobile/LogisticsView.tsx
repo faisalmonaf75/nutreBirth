@@ -1,6 +1,7 @@
 import React from 'react'
 import Card from '../../components/common/Card'
 import Button from '../../components/common/Button'
+import BrandLogo from '../../components/common/BrandLogo'
 import { getProtocolData } from '../../services/protocolEngine'
 import type { TrackId } from '../../types'
 
@@ -30,7 +31,10 @@ export default function LogisticsView({ trackId }: LogisticsViewProps) {
     return (
         <div className="view-container">
             <header className="header">
-                <h1>Food Fulfillment</h1>
+                <div className="header-left">
+                    <BrandLogo size={36} />
+                    <h1>Food Fulfillment</h1>
+                </div>
             </header>
 
             <div className="content">

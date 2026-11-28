@@ -174,4 +174,46 @@ describe('Automated Clinical Nutrition Plan Engine', () => {
         expect(plan.clinicalAlerts.some((a) => a.includes('fast-food frequency'))).toBe(true)
         expect(plan.clinicalAlerts.some((a) => a.includes('sugary beverages'))).toBe(true)
     })
+
+    it('applies 1.725x PAL multiplier and High-Protein (2.2g/kg) / High-Fat (32%) ISSN protocol for Highly Active Athletes', () => {
+        const plan = generateAutomatedNutritionPlan({
+            fullName: 'faisalmonaf75',
+            age: 26,
+            sex: 'Male',
+            weightKg: 80,
+            heightCm: 180,
+            activityLevel: 'Very Active (Hard exercise 6-7 days/week)',
+            exerciseDaysPerWeek: 6,
+            exerciseTypes: ['Strength Training/Weightlifting', 'Cardio (Running, Cycling, Swimming)'],
+            dietaryPreference: 'omnivore',
+            primaryGoal: 'build_muscle',
+            healthConditions: [],
+        })
+
+        // BMR = 10*80 + 6.25*180 - 5*26 + 5 = 800 + 1125 - 130 + 5 = 1800
+        expect(plan.clientSummary.bmr).toBe(1800)
+        expect(plan.clientSummary.activityMultiplier).toBe(1.725)
+        expect(plan.clientSummary.tdee).toBe(Math.round(1800 * 1.725))
+        expect(plan.clientSummary.isAthlete).toBe(true)
+        expect(plan.clientSummary.proteinPerKg).toBe(2.2)
+        expect(plan.clientSummary.macroTargets.proteinG).toBe(Math.round(80 * 2.2))
+        // Fat should be ~32% of target calories
+        const expectedFatG = Math.round((plan.clientSummary.dailyTargetCalories * 0.32) / 9)
+        expect(plan.clientSummary.macroTargets.fatG).toBe(expectedFatG)
+        expect(plan.clinicalAlerts.some((a) => a.includes('ISSN Athlete Protocol'))).toBe(true)
+    })
+
+    it('filters out high-GI foods (White Rice, Pineapple, Banana) for Diabetic clients per ADA Low-GI standards', () => {
+        const { suitableFoods } = filterSuitableFoods(
+            CLINICAL_FOODS_DATA,
+            'omnivore',
+            ['diabetes'],
+            []
+        )
+        expect(suitableFoods.some((f) => f.name.includes('White Rice'))).toBe(false)
+        expect(suitableFoods.some((f) => f.name.includes('Pineapple'))).toBe(false)
+        expect(suitableFoods.some((f) => f.name === 'Banana')).toBe(false)
+        expect(suitableFoods.some((f) => f.name.includes('Brown Rice'))).toBe(true)
+        expect(suitableFoods.some((f) => f.name.includes('Ragi'))).toBe(true)
+    })
 })
