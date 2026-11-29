@@ -6,7 +6,7 @@ interface BrandLogoProps {
 }
 
 export default function BrandLogo({ size = 36, className = '' }: BrandLogoProps) {
-    const fontSize = size >= 60 ? 34 : size >= 44 ? 22 : 17
+    const fontSize = size >= 60 ? 32 : size >= 44 ? 22 : 17
 
     return (
         <span
@@ -14,8 +14,8 @@ export default function BrandLogo({ size = 36, className = '' }: BrandLogoProps)
             style={{
                 fontFamily: "'Outfit', 'Plus Jakarta Sans', sans-serif",
                 fontSize,
-                fontWeight: 900,
-                letterSpacing: '-0.6px',
+                fontWeight: 700,
+                letterSpacing: '-0.4px',
                 lineHeight: 1,
                 display: 'inline-flex',
                 alignItems: 'baseline',
@@ -23,12 +23,12 @@ export default function BrandLogo({ size = 36, className = '' }: BrandLogoProps)
             }}
             aria-label="NutReBirth"
         >
-            <span style={{ color: '#d97706' }}>N</span>
-            <span style={{ color: '#059669' }}>ut</span>
-            <span style={{ color: '#d97706' }}>R</span>
-            <span style={{ color: '#059669' }}>e</span>
-            <span style={{ color: '#d97706' }}>B</span>
-            <span style={{ color: '#059669' }}>irth</span>
+            <span style={{ color: '#8f6f3c' }}>N</span>
+            <span style={{ color: '#1e3a34' }}>ut</span>
+            <span style={{ color: '#8f6f3c' }}>R</span>
+            <span style={{ color: '#1e3a34' }}>e</span>
+            <span style={{ color: '#8f6f3c' }}>B</span>
+            <span style={{ color: '#1e3a34' }}>irth</span>
         </span>
     )
 }
