@@ -36,7 +36,10 @@ export interface Appointment {
     serviceType: ServiceType
     serviceTitle: string
     specialist: string
+    specialistId?: string
     specialistContact?: string
+    clientName?: string
+    clientEmail?: string
     icon: string
     dateIso: string // YYYY-MM-DD
     dateLabel: string
@@ -317,6 +320,8 @@ export function createAppointment(params: {
     mode: string
     address?: string
     notes?: string
+    clientName?: string
+    clientEmail?: string
 }): { ok: boolean; appointment?: Appointment; error?: string } {
     const specialists = loadSpecialists()
     const service =
@@ -342,7 +347,10 @@ export function createAppointment(params: {
         serviceType: service.type,
         serviceTitle: service.title,
         specialist: service.specialist,
+        specialistId: service.id,
         specialistContact: `${service.phone} • ${service.email}`,
+        clientName: params.clientName?.trim() || undefined,
+        clientEmail: params.clientEmail?.trim() || undefined,
         icon: service.icon,
         dateIso: params.dateIso,
         dateLabel: params.dateLabel,

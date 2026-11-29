@@ -17,10 +17,12 @@ import {
     loadAppointments,
     cancelAppointment,
     rescheduleAppointment,
+    loadSpecialists,
     DEFAULT_TIME_SLOTS,
     getUpcomingDates,
     type Appointment,
 } from '../../services/bookingService'
+import { wearableService } from '../../services/wearableService'
 import type { HealthCondition } from '../../services/clinicalPlanEngine'
 import type { IntakeDiagnostics } from '../../types'
 
@@ -74,6 +76,12 @@ export default function CoachPortalView({
 }: CoachPortalViewProps) {
     const [activeTab, setActiveTab] = useState<CoachTab>('clients')
     const [rosterVersion, setRosterVersion] = useState(0)
+    const coachesList = useMemo(() => loadSpecialists().filter((s) => s.type === 'coach'), [rosterVersion, activeTab])
+    const [activeCoachId, setActiveCoachId] = useState<string>(coachesList[0]?.id || 'spec_coach_1')
+    const activeCoach = coachesList.find((c) => c.id === activeCoachId) || coachesList[0]
+    const [rosterFilterMode, setRosterFilterMode] = useState<'all' | 'mine'>('all')
+    const liveTelemetry = wearableService.getLatestTelemetry()
+
     const roster = useMemo(() => buildCoachClientRoster(localIntake), [localIntake, rosterVersion])
     const [clientSearch, setClientSearch] = useState('')
     const [overrides, setOverrides] = useState<Record<string, CoachClientOverride>>(() => loadCoachOverrides())
@@ -128,12 +136,19 @@ export default function CoachPortalView({
     const confirmedAppointments = appointments.filter((a) => a.status === 'confirmed')
 
     const filteredRoster = roster.filter((c) => {
+        if (rosterFilterMode === 'mine' && activeCoach) {
+            const matchesCoach =
+                c.assignedCoachId === activeCoach.id ||
+                (c.assignedCoachName && c.assignedCoachName.toLowerCase() === activeCoach.specialist.toLowerCase())
+            if (!matchesCoach) return false
+        }
         const q = clientSearch.toLowerCase().trim()
         if (!q) return true
         return (
             c.name.toLowerCase().includes(q) ||
             c.plan.clientSummary.goalLabel.toLowerCase().includes(q) ||
-            c.plan.clientSummary.activeConditions.some((cond) => cond.includes(q))
+            c.plan.clientSummary.activeConditions.some((cond) => cond.includes(q)) ||
+            (c.assignedCoachName && c.assignedCoachName.toLowerCase().includes(q))
         )
     })
 
@@ -205,7 +220,7 @@ export default function CoachPortalView({
 
     const handleSendCoachReply = (textToSend: string) => {
         if (!textToSend.trim()) return
-        if (postCoachReplyToChat(textToSend)) {
+        if (postCoachReplyToChat(textToSend, activeCoach?.specialist || 'Coach Arjun Mehta')) {
             try {
                 const raw = localStorage.getItem(todayChatKey)
                 setChatMessages(raw ? JSON.parse(raw) : [])
@@ -237,7 +252,7 @@ export default function CoachPortalView({
                 <div className="header-left">
                     <BrandLogo size={36} />
                     <div>
-                        <h1 style={{ fontSize: 18 }}>Coach Arjun Portal</h1>
+                        <h1 style={{ fontSize: 18 }}>{activeCoach?.specialist || 'Coach Arjun Portal'}</h1>
                         <span style={{ fontSize: 10, color: 'var(--accent-green)', fontWeight: 800, textTransform: 'uppercase' }}>
                             🩺 Clinical &amp; Athletic Coach End
                         </span>
@@ -324,6 +339,40 @@ export default function CoachPortalView({
                             </button>
                         </div>
 
+                        {/* Active Coach Identity Switcher + Assigned Filter */}
+                        <div style={{ display: 'flex', gap: 6, marginBottom: 10, alignItems: 'center' }}>
+                            <select
+                                className="styled-select"
+                                value={activeCoachId}
+                                onChange={(e) => setActiveCoachId(e.target.value)}
+                                style={{ flex: 1, padding: '8px 10px', fontSize: 11, fontWeight: 700 }}
+                                aria-label="Active Coach Account"
+                            >
+                                {coachesList.map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                        Logged in as: {c.specialist}
+                                    </option>
+                                ))}
+                            </select>
+                            <button
+                                type="button"
+                                onClick={() => setRosterFilterMode(rosterFilterMode === 'all' ? 'mine' : 'all')}
+                                style={{
+                                    padding: '8px 10px',
+                                    borderRadius: 10,
+                                    border: rosterFilterMode === 'mine' ? '1.5px solid var(--accent-green)' : '1px solid #cbd5e1',
+                                    background: rosterFilterMode === 'mine' ? '#ecfdf5' : '#ffffff',
+                                    color: rosterFilterMode === 'mine' ? 'var(--accent-green)' : 'var(--text-muted)',
+                                    fontSize: 10,
+                                    fontWeight: 800,
+                                    cursor: 'pointer',
+                                    whiteSpace: 'nowrap',
+                                }}
+                            >
+                                {rosterFilterMode === 'mine' ? '✓ Assigned to Me' : 'All Clients'}
+                            </button>
+                        </div>
+
                         <input
                             type="text"
                             className="styled-input"
@@ -361,6 +410,11 @@ export default function CoachPortalView({
                                             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
                                                 {summary.goalLabel} • {summary.dietaryPreference.toUpperCase()}
                                             </div>
+                                            {client.assignedCoachName && (
+                                                <div style={{ fontSize: 10, color: 'var(--accent-blue)', fontWeight: 700, marginTop: 2 }}>
+                                                    🩺 Assigned: {client.assignedCoachName}{client.trackId ? ` • ${client.trackId.toUpperCase()} Track` : ''}
+                                                </div>
+                                            )}
                                         </div>
                                         <span style={{ fontSize: 12, fontWeight: 900, color: 'var(--accent-green)' }}>
                                             {client.adherencePct}% Adherence
@@ -623,7 +677,14 @@ export default function CoachPortalView({
                                         </span>
                                         <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--accent-green)' }}>{apt.mode}</span>
                                     </div>
-                                    <div style={{ fontSize: 14, fontWeight: 800 }}>{apt.specialist}</div>
+                                    <div style={{ fontSize: 14, fontWeight: 800 }}>
+                                        {apt.specialist}
+                                        {apt.clientName && (
+                                            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent-green)', marginLeft: 8 }}>
+                                                • Client: {apt.clientName}
+                                            </span>
+                                        )}
+                                    </div>
                                     <div style={{ fontSize: 12, color: 'var(--text-muted)', margin: '4px 0 8px' }}>
                                         🗓 {apt.dateLabel} at <strong>{apt.timeSlot}</strong>
                                     </div>
@@ -1007,6 +1068,9 @@ export default function CoachPortalView({
 
                         {inspectorTab === 'intake' && (
                             <div style={{ background: '#f8fafc', borderRadius: 12, padding: '12px', fontSize: 11, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                <div><strong>Assigned Coach:</strong> {selectedClient.assignedCoachName || 'Coach Arjun Mehta'}</div>
+                                {selectedClient.trackId && <div><strong>Program Track:</strong> {selectedClient.trackId.toUpperCase()}</div>}
+                                {selectedClient.medicalConsultTime && <div><strong>Medical Clearance:</strong> {selectedClient.medicalConsultTime}</div>}
                                 <div><strong>Biometrics:</strong> {selectedClient.intake.age}y • {selectedClient.intake.sex} • {selectedClient.intake.weightKg}kg • {selectedClient.intake.heightCm}cm</div>
                                 <div><strong>Goal:</strong> {selectedClient.plan.clientSummary.goalLabel}</div>
                                 <div><strong>Medical Conditions:</strong> {selectedClient.intake.medicalConditionsText || selectedClient.plan.clientSummary.activeConditions.join(', ') || 'None'}</div>
@@ -1014,6 +1078,16 @@ export default function CoachPortalView({
                                 <div><strong>Allergies:</strong> {selectedClient.plan.clientSummary.allergiesApplied.join(', ') || 'None'}</div>
                                 <div><strong>Circadian Schedule:</strong> Wake {selectedClient.plan.clientSummary.circadianRhythm.wakeUpTime} • Sleep {selectedClient.plan.clientSummary.circadianRhythm.bedTime}</div>
                                 <div><strong>Hydration Target:</strong> {selectedClient.plan.clientSummary.waterIntakeTarget}</div>
+                                {selectedClient.latestCheckIn && (
+                                    <div style={{ marginTop: 4, padding: '6px 8px', background: '#ecfdf5', borderRadius: 8, color: 'var(--accent-green)' }}>
+                                        <strong>Latest Weekly Check-in:</strong> {selectedClient.latestCheckIn.weightKg}kg • Waist {selectedClient.latestCheckIn.waistCm}cm ({selectedClient.latestCheckIn.verdictTitle})
+                                    </div>
+                                )}
+                                {selectedClient.isLiveLocalClient && (
+                                    <div style={{ marginTop: 4, padding: '6px 8px', background: '#eff6ff', borderRadius: 8, color: 'var(--accent-blue)' }}>
+                                        <strong>Live Wearable Sync:</strong> ❤️ {liveTelemetry.heartRate} bpm • 👣 {liveTelemetry.steps.toLocaleString()} steps • SpO₂ {liveTelemetry.spo2 ?? 98}%
+                                    </div>
+                                )}
                             </div>
                         )}
                     </div>

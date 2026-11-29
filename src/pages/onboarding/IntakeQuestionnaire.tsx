@@ -240,7 +240,7 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
     }
 
     return (
-        <div className="view-container no-nav" style={{ paddingBottom: 40, background: 'var(--bg-gradient)' }}>
+        <div className="view-container no-nav" style={{ paddingBottom: 40, background: 'var(--bg-base)' }}>
             <ViewHeader
                 title="Client Nutrition Assessment"
                 onBack={step === 1 ? onBack : prevStep}
@@ -517,21 +517,21 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                 {step === 2 && (
                     <div>
                         <div className="section-title" style={{ marginTop: 0 }}>
-                            2. Primary Goal & Tracking
+                            2. Your Goal &amp; Readiness
                         </div>
 
                         {/* Q5: Primary Nutrition Goal */}
                         <label className="input-label" style={{ display: 'block', marginBottom: 10 }}>
-                            5. Primary Nutrition Goal
+                            5. What is your main health goal?
                         </label>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
                             {[
-                                { val: 'Weight Loss (Fat Reduction)', icon: '🔥', desc: 'Caloric deficit, high satiety index, visceral fat oxidation' },
-                                { val: 'Muscle Gain/Body Toning', icon: '💪', desc: 'Hypertrophy caloric surplus with 1.8g/kg clinical protein' },
-                                { val: 'Improved Energy Levels', icon: '⚡', desc: 'Low glycemic complex carbs & B-complex cellular energetics' },
-                                { val: 'Better Digestive Health', icon: '🥗', desc: 'Prebiotics, fermented probiotics & diverse soluble fiber' },
-                                { val: 'Manage a specific health condition (e.g., Diabetes, PCOS)', icon: '🩺', desc: 'Insulin-sensitizing minerals, glycemic clamp protocols' },
-                                { val: 'General Health and Wellness', icon: '🌿', desc: 'Long-term longevity, cardiovascular & micronutrient optimization' },
+                                { val: 'Weight Loss (Fat Reduction)', title: 'Lose Weight & Body Fat', icon: '🔥', desc: 'Burn extra fat safely while staying full and energized.' },
+                                { val: 'Muscle Gain/Body Toning', title: 'Build Muscle & Get Stronger', icon: '💪', desc: 'Gain lean strength and tone your body with enough protein.' },
+                                { val: 'Improved Energy Levels', title: 'Boost Daily Energy', icon: '⚡', desc: 'Stay active and focused all day without feeling tired.' },
+                                { val: 'Better Digestive Health', title: 'Improve Digestion & Gut Health', icon: '🥗', desc: 'Feel lighter after meals and reduce bloating.' },
+                                { val: 'Manage a specific health condition (e.g., Diabetes, PCOS)', title: 'Manage a Health Condition', icon: '🩺', desc: 'Support Diabetes, PCOS, Thyroid, BP, or Cholesterol with food.' },
+                                { val: 'General Health and Wellness', title: 'Stay Healthy & Fit', icon: '🌿', desc: 'Eat balanced everyday meals for lifelong health.' },
                             ].map((g) => {
                                 const selected = primaryNutritionGoal === g.val
                                 return (
@@ -539,8 +539,8 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                         key={g.val}
                                         onClick={() => setPrimaryNutritionGoal(g.val)}
                                         style={{
-                                            background: selected ? 'rgba(0, 212, 255, 0.12)' : '#ffffff',
-                                            border: selected ? '1px solid var(--accent-cyan)' : '1px solid #e2e8f0',
+                                            background: selected ? '#ecfdf5' : '#ffffff',
+                                            border: selected ? '1.5px solid var(--accent-green)' : '1px solid #cbd5e1',
                                             borderRadius: 12,
                                             padding: '12px 14px',
                                             display: 'flex',
@@ -552,14 +552,14 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                     >
                                         <span style={{ fontSize: 24 }}>{g.icon}</span>
                                         <div style={{ flex: 1 }}>
-                                            <div style={{ fontSize: 13, fontWeight: 800, color: selected ? 'var(--accent-cyan)' : '#fff' }}>
-                                                {g.val}
+                                            <div style={{ fontSize: 13, fontWeight: 800, color: selected ? 'var(--accent-green)' : 'var(--text-main)' }}>
+                                                {g.title}
                                             </div>
                                             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
                                                 {g.desc}
                                             </div>
                                         </div>
-                                        <span style={{ fontSize: 16, color: selected ? 'var(--accent-cyan)' : '#444' }}>
+                                        <span style={{ fontSize: 16, color: selected ? 'var(--accent-green)' : '#94a3b8' }}>
                                             {selected ? '●' : '○'}
                                         </span>
                                     </div>
@@ -571,9 +571,9 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                         <div style={{ marginBottom: 20 }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                                 <label className="input-label">
-                                    6. Commitment to sustainable dietary changes
+                                    6. How ready are you to stick to your meal plan?
                                 </label>
-                                <span style={{ fontSize: 14, fontWeight: 900, color: 'var(--accent-cyan)' }}>
+                                <span style={{ fontSize: 14, fontWeight: 900, color: 'var(--accent-green)' }}>
                                     {commitmentScale} / 10
                                 </span>
                             </div>
@@ -586,9 +586,9 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                         style={{
                                             padding: '8px 0',
                                             borderRadius: 8,
-                                            border: commitmentScale === num ? '1px solid var(--accent-cyan)' : '1px solid #e2e8f0',
-                                            background: commitmentScale === num ? 'var(--accent-cyan)' : '#ffffff',
-                                            color: commitmentScale === num ? '#0b0f19' : 'var(--text-muted)',
+                                            border: commitmentScale === num ? '1.5px solid var(--accent-green)' : '1px solid #cbd5e1',
+                                            background: commitmentScale === num ? 'var(--accent-green)' : '#ffffff',
+                                            color: commitmentScale === num ? '#ffffff' : 'var(--text-main)',
                                             fontWeight: 800,
                                             fontSize: 12,
                                             cursor: 'pointer',
@@ -599,24 +599,24 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                                 ))}
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
-                                <span>1: Just exploring</span>
-                                <span>10: 100% Dedicated</span>
+                                <span>1: Just looking</span>
+                                <span>10: Fully ready</span>
                             </div>
                         </div>
 
                         {/* Q17: Food Tracking Method */}
                         <div style={{ marginBottom: 24 }}>
                             <label className="input-label" style={{ display: 'block', marginBottom: 8 }}>
-                                17. How do you currently track your food intake?
+                                17. Do you currently track your daily meals?
                             </label>
                             <StyledSelect
                                 value={foodTrackingMethod}
                                 onChange={(e) => setFoodTrackingMethod(e.target.value)}
                             >
-                                <option value="Logging on an app (e.g., MyFitnessPal)">📱 Logging on an app (e.g., MyFitnessPal)</option>
-                                <option value="Journal/Notebook">📓 Journal / Notebook</option>
-                                <option value="Mental tracking only">🧠 Mental tracking only</option>
-                                <option value="I do not track my food intake">❌ I do not track my food intake</option>
+                                <option value="Logging on an app (e.g., MyFitnessPal)">📱 Yes, using a phone app</option>
+                                <option value="Journal/Notebook">📓 Yes, in a notebook</option>
+                                <option value="Mental tracking only">🧠 I just keep a rough mental note</option>
+                                <option value="I do not track my food intake">❌ No, I don&apos;t track my food</option>
                             </StyledSelect>
                         </div>
 

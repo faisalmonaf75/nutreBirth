@@ -75,7 +75,7 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
             className="view-container no-nav"
             style={{
                 minHeight: '100vh',
-                background: 'linear-gradient(155deg, #bbf7d0 0%, #bae6fd 50%, #fde68a 100%)',
+                background: '#e6f4f1',
             }}
         >
             <div
@@ -91,29 +91,13 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                     margin: '0 auto',
                 }}
             >
-                {/* Brand Header */}
+                {/* Brand Header (Typographic Wordmark: Golden Capitals + Green Lowercase) */}
                 <div style={{ textAlign: 'center', marginBottom: 24 }}>
-                    <div style={{ marginBottom: 12 }}>
+                    <div style={{ marginBottom: 8 }}>
                         <BrandLogo size={78} />
                     </div>
-                    <h1
-                        style={{
-                            fontSize: 32,
-                            fontWeight: 900,
-                            letterSpacing: '-0.8px',
-                            margin: 0,
-                            background: 'linear-gradient(90deg, var(--accent-green) 0%, var(--accent-blue) 60%, var(--accent-yellow) 100%)',
-                            WebkitBackgroundClip: 'text',
-                            WebkitTextFillColor: 'transparent',
-                        }}
-                    >
-                        NutReBirth
-                    </h1>
-                    <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 6, fontWeight: 700 }}>
+                    <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4, fontWeight: 700 }}>
                         Precision Nutrition &amp; Exercise Ecosystem
-                    </p>
-                    <p style={{ color: 'var(--accent-green)', fontSize: 10, marginTop: 3, fontWeight: 700, letterSpacing: '0.3px' }}>
-                        Strong Mother &amp; Strong Baby • Nourished Strength &amp; Generational Rebirth
                     </p>
                 </div>
 

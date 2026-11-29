@@ -23,6 +23,8 @@ import HelpSupportView from './pages/mobile/HelpSupportView'
 import WeeklyCheckInModal from './components/checkin/WeeklyCheckInModal'
 import AutomatedPlanView from './components/clinical/AutomatedPlanView'
 import { generateAutomatedNutritionPlan } from './services/clinicalPlanEngine'
+import { syncOnboardedClient } from './services/coachPortalService'
+import { createAppointment, type BookingServiceOption } from './services/bookingService'
 
 // DB, Engine & Types
 import { db, seedIfEmpty } from './db'
@@ -56,6 +58,8 @@ export default function App() {
         extraCarbsG: number
     } | undefined>(undefined)
     const [latestCheckIn, setLatestCheckIn] = useState<CheckInRecord | undefined>(undefined)
+    const [clientEmail, setClientEmail] = useState<string>('faisalmonaf75@gmail.com')
+    const [clientPhone, setClientPhone] = useState<string>('+91 98765 43210')
 
     const [intakeData, setIntakeData] = useState<IntakeDiagnostics>({
         fullName: 'faisalmonaf75',
@@ -127,32 +131,62 @@ export default function App() {
             return
         }
 
+        if (email) setClientEmail(email)
+        if (phone) setClientPhone(phone)
+
         db.profile
             .update('local', { phone, name, email })
             .catch(() => db.profile.put({ id: 'local', heightCm: 178, weightKg: 76, activityLevel: 'moderate', phone, name, email }))
         
+        const nextIntake = name ? { ...intakeData, fullName: name } : intakeData
         if (name) {
-            setIntakeData((prev) => ({ ...prev, fullName: name }))
+            setIntakeData(nextIntake)
         }
+
+        syncOnboardedClient({
+            id: 'client_local',
+            name: name || nextIntake.fullName || 'faisalmonaf75',
+            email: email || clientEmail,
+            phone,
+            intake: nextIntake,
+            trackId: activeTrack,
+        })
+
         setScreen('questionnaire')
     }
 
     const handleQuestionnaireSubmit = (data: IntakeDiagnostics) => {
-        setIntakeData(data)
+        const merged = {
+            ...data,
+            assignedCoachId: data.assignedCoachId ?? intakeData.assignedCoachId,
+            assignedCoachName: data.assignedCoachName ?? intakeData.assignedCoachName,
+        }
+        setIntakeData(merged)
         db.profile.update('local', {
-            intake: data,
-            name: data.fullName || 'faisalmonaf75',
-            heightCm: data.heightCm || 178,
-            weightKg: data.weightKg || 76,
-            age: data.age || 29,
-            sex: (data.sex?.toLowerCase() as 'male' | 'female') || 'male',
+            intake: merged,
+            name: merged.fullName || 'faisalmonaf75',
+            heightCm: merged.heightCm || 178,
+            weightKg: merged.weightKg || 76,
+            age: merged.age || 29,
+            sex: (merged.sex?.toLowerCase() as 'male' | 'female') || 'male',
         }).catch(() => {})
 
-        if (data.healthConditions?.includes('lactating')) {
-            setActiveTrack('maternal')
-        } else if (data.healthConditions?.some((c) => c === 'diabetes' || c === 'thyroid' || c === 'hypertension' || c === 'high_cholesterol')) {
-            setActiveTrack('clinical')
+        let nextTrack: TrackId = activeTrack
+        if (merged.healthConditions?.includes('lactating')) {
+            nextTrack = 'maternal'
+        } else if (merged.healthConditions?.some((c) => c === 'diabetes' || c === 'thyroid' || c === 'hypertension' || c === 'high_cholesterol')) {
+            nextTrack = 'clinical'
         }
+        setActiveTrack(nextTrack)
+
+        syncOnboardedClient({
+            id: 'client_local',
+            name: merged.fullName || 'faisalmonaf75',
+            email: clientEmail,
+            phone: clientPhone,
+            intake: merged,
+            trackId: nextTrack,
+        })
 
         setScreen('clinicalPlan')
     }
@@ -160,6 +194,14 @@ export default function App() {
     const handleSelectProgram = (trackId: TrackId) => {
         setActiveTrack(trackId)
         db.profile.update('local', { trackId }).catch(() => {})
+        syncOnboardedClient({
+            id: 'client_local',
+            name: intakeData.fullName || 'faisalmonaf75',
+            email: clientEmail,
+            phone: clientPhone,
+            intake: intakeData,
+            trackId,
+        })
 
         if (trackId === 'clinical' || trackId === 'maternal') {
             setScreen('medical')
@@ -170,11 +212,63 @@ export default function App() {
 
     const handleMedicalClearanceConfirm = (slot: string) => {
         db.profile.update('local', { medicalConsultTime: slot }).catch(() => {})
+        syncOnboardedClient({
+            id: 'client_local',
+            name: intakeData.fullName || 'faisalmonaf75',
+            email: clientEmail,
+            phone: clientPhone,
+            intake: intakeData,
+            trackId: activeTrack,
+            medicalConsultTime: slot,
+        })
         setScreen('coach')
     }
 
-    const handleCoachComplete = () => {
-        db.profile.update('local', { coachBooked: true }).catch(() => {})
+    const handleCoachComplete = (
+        selectedCoach: BookingServiceOption,
+        kickoffDateIso: string,
+        kickoffDateLabel: string,
+        kickoffSlot: string
+    ) => {
+        const updatedIntake: IntakeDiagnostics = {
+            ...intakeData,
+            assignedCoachId: selectedCoach.id,
+            assignedCoachName: selectedCoach.specialist,
+        }
+        setIntakeData(updatedIntake)
+
+        db.profile
+            .update('local', {
+                coachBooked: true,
+                assignedCoachId: selectedCoach.id,
+                assignedCoachName: selectedCoach.specialist,
+                intake: updatedIntake,
+            })
+            .catch(() => {})
+
+        syncOnboardedClient({
+            id: 'client_local',
+            name: updatedIntake.fullName || 'faisalmonaf75',
+            email: clientEmail,
+            phone: clientPhone,
+            intake: updatedIntake,
+            trackId: activeTrack,
+            assignedCoachId: selectedCoach.id,
+            assignedCoachName: selectedCoach.specialist,
+        })
+
+        createAppointment({
+            serviceId: selectedCoach.id,
+            serviceType: 'coach',
+            dateIso: kickoffDateIso,
+            dateLabel: kickoffDateLabel,
+            timeSlot: kickoffSlot,
+            mode: selectedCoach.modes[0] || 'HD Video Call',
+            notes: `Onboarding Kickoff Call (${activeTrack.toUpperCase()} Track)`,
+            clientName: updatedIntake.fullName || 'faisalmonaf75',
+            clientEmail,
+        })
+
         setScreen('main')
         setActiveTab('hub')
     }
@@ -191,6 +285,16 @@ export default function App() {
         db.profile.update('local', {
             refeedActive: result.refeedRecommended,
         }).catch(() => {})
+
+        syncOnboardedClient({
+            id: 'client_local',
+            name: intakeData.fullName || 'faisalmonaf75',
+            email: clientEmail,
+            phone: clientPhone,
+            intake: intakeData,
+            trackId: activeTrack,
+            latestCheckIn: record,
+        })
 
         setShowCheckInModal(false)
         setActiveTab('hub')
@@ -263,6 +367,8 @@ export default function App() {
                     {activeTab === 'logistics' && <LogisticsView trackId={activeTrack} />}
                     {activeTab === 'booking' && (
                         <BookingPortalView
+                            clientName={intakeData.fullName || 'faisalmonaf75'}
+                            clientEmail={clientEmail}
                             onNavigatePlans={() => setScreen('plans')}
                             onNavigateSupport={() => setScreen('support')}
                             onRetakeOnboarding={() => setScreen('login')}
@@ -328,8 +434,12 @@ export default function App() {
                                     proteinTargetG: currentPlan.clientSummary.macroTargets.proteinG,
                                 })
                                 .catch(() => {})
-                            setScreen('main')
-                            setActiveTab('hub')
+                            if (!intakeData.assignedCoachId) {
+                                setScreen('programs')
+                            } else {
+                                setScreen('main')
+                                setActiveTab('hub')
+                            }
                         }}
                         onRetakeAssessment={() => setScreen('questionnaire')}
                     />

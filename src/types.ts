@@ -201,11 +201,15 @@ export type IntakeDiagnostics = {
     stressMood?: string;
     jointLimitations?: string[];
     wearables?: string[];
+    assignedCoachId?: string;
+    assignedCoachName?: string;
 }
 
 // User Profile extended for NutReBirth
 export type UserProfile = {
     id: 'local';
+    name?: string;
+    email?: string;
     heightCm: number;
     weightKg: number;
     age?: number;
@@ -222,6 +226,8 @@ export type UserProfile = {
     intake?: IntakeDiagnostics;
     medicalConsultTime?: string;
     coachBooked?: boolean;
+    assignedCoachId?: string;
+    assignedCoachName?: string;
     checkIns?: CheckInRecord[];
     refeedActive?: boolean;
     refeedDayEnabled?: boolean;

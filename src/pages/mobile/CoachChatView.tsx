@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react'
 import { generateAutomatedNutritionPlan } from '../../services/clinicalPlanEngine'
+import { getEffectiveClientTargets } from '../../services/coachPortalService'
 import { parseMealText, analyzeMealPhoto, type ParsedMealResult } from '../../services/chatMealParser'
 import { db } from '../../db'
 import type { IntakeDiagnostics } from '../../types'
@@ -39,7 +40,21 @@ export default function CoachChatView({ intake }: CoachChatViewProps) {
         })
     }, [intake])
 
-    const targets = plan.clientSummary.macroTargets
+    const effectiveTargets = getEffectiveClientTargets('client_local', plan.clientSummary.macroTargets)
+    const targets = {
+        calories: effectiveTargets.calories,
+        proteinG: effectiveTargets.proteinG,
+        carbsG: effectiveTargets.carbsG,
+        fatG: effectiveTargets.fatG,
+    }
+    const coachName = intake?.assignedCoachName || 'Coach Arjun Mehta'
+    const coachInitials = coachName
+        .replace(/^Coach\s+/i, '')
+        .split(' ')
+        .map((p) => p[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
 
     const [messages, setMessages] = useState<Message[]>(() => {
         try {
@@ -225,22 +240,22 @@ export default function CoachChatView({ intake }: CoachChatViewProps) {
                             width: 34,
                             height: 34,
                             borderRadius: '50%',
-                            background: '#111827',
-                            border: '1px solid var(--accent-cyan)',
+                            background: '#eff6ff',
+                            border: '1.5px solid var(--accent-blue)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             fontSize: 12,
                             fontWeight: 800,
-                            color: 'var(--accent-cyan)',
+                            color: 'var(--accent-blue)',
                         }}
                     >
-                        CA
+                        {coachInitials}
                     </div>
                     <div>
-                        <h1 style={{ fontSize: 16 }}>Coach &amp; AI Meal Log</h1>
+                        <h1 style={{ fontSize: 16 }}>{coachName}</h1>
                         <span style={{ fontSize: 10, color: 'var(--accent-green)', fontWeight: 700 }}>
-                            ● 56-Food Clinical Parser Active
+                            ● Connected • 56-Food Clinical Parser
                         </span>
                     </div>
                 </div>

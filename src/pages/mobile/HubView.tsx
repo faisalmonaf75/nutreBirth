@@ -4,6 +4,7 @@ import RuleBadge from '../../components/common/RuleBadge'
 import BrandLogo from '../../components/common/BrandLogo'
 import { getProtocolData } from '../../services/protocolEngine'
 import { generateAutomatedNutritionPlan } from '../../services/clinicalPlanEngine'
+import { getEffectiveClientTargets } from '../../services/coachPortalService'
 import { wearableService } from '../../services/wearableService'
 import type { TrackId, IntakeDiagnostics, CheckInRecord, BiometricTelemetry, WearableDevice } from '../../types'
 
@@ -77,14 +78,17 @@ export default function HubView({
         })
     }, [intake])
 
+    const effectiveTargets = getEffectiveClientTargets('client_local', automatedPlan.clientSummary.macroTargets)
+    const assignedCoachName = intake?.assignedCoachName || 'Coach Arjun Mehta'
+
     const activeDailyTargets = (isRefeedDay && refeedTargets)
         ? refeedTargets
         : {
-            calories: automatedPlan.clientSummary.dailyTargetCalories,
-            protein: automatedPlan.clientSummary.macroTargets.proteinG,
-            carbs: automatedPlan.clientSummary.macroTargets.carbsG,
-            fat: automatedPlan.clientSummary.macroTargets.fatG,
-            fiber: automatedPlan.clientSummary.macroTargets.fiberG,
+            calories: effectiveTargets.calories,
+            protein: effectiveTargets.proteinG,
+            carbs: effectiveTargets.carbsG,
+            fat: effectiveTargets.fatG,
+            fiber: effectiveTargets.fiberG,
         }
 
     return (
@@ -300,8 +304,25 @@ export default function HubView({
                 )}
 
                 <div className="db-badge">
-                    Mifflin-St Jeor (1990) &amp; 56-Food Clinical Database Active
+                    🩺 Coach: {assignedCoachName} {effectiveTargets.coachApproved ? '• ✓ Coach Approved' : '• Mifflin–St Jeor Active'}
                 </div>
+
+                {effectiveTargets.coachNote && (
+                    <div
+                        style={{
+                            background: '#eff6ff',
+                            border: '1px solid #bfdbfe',
+                            borderRadius: 10,
+                            padding: '8px 12px',
+                            marginBottom: 12,
+                            fontSize: 11,
+                            color: 'var(--accent-blue)',
+                            fontWeight: 600,
+                        }}
+                    >
+                        💬 <strong>{assignedCoachName}:</strong> {effectiveTargets.coachNote}
+                    </div>
+                )}
 
                 {/* Daily Targets & Mifflin-St Jeor Metabolic Breakdown Card */}
                 <Card gradient borderColor="var(--accent-cyan)" style={{ marginBottom: 20 }}>

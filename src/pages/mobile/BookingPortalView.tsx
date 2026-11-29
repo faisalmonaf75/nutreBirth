@@ -26,6 +26,8 @@ import {
 
 interface BookingPortalViewProps {
     isCoachMode?: boolean
+    clientName?: string
+    clientEmail?: string
     onNavigatePlans: () => void
     onNavigateSupport: () => void
     onRetakeOnboarding: () => void
@@ -40,6 +42,8 @@ const CATEGORY_META: Record<ServiceType, { label: string; icon: string; badgeBg:
 
 export default function BookingPortalView({
     isCoachMode = false,
+    clientName,
+    clientEmail,
     onNavigatePlans,
     onNavigateSupport,
     onRetakeOnboarding,
@@ -143,6 +147,8 @@ export default function BookingPortalView({
             mode: selectedMode || selectedService.modes[0],
             address,
             notes,
+            clientName,
+            clientEmail,
         })
 
         if (!res.ok) {
