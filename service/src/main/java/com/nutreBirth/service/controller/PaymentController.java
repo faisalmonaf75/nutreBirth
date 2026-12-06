@@ -49,6 +49,12 @@ public class PaymentController {
     @Value("${app.auth.cookie-name:nb_auth}")
     private String cookieName;
 
+    @Value("${app.auth.cookie-secure:false}")
+    private boolean cookieSecure;
+
+    @Value("${app.auth.cookie-same-site:Lax}")
+    private String cookieSameSite;
+
     @Autowired
     private final UserRepository userRepository;
 
@@ -175,10 +181,10 @@ public class PaymentController {
             String jwt = jwtService.generate(user);
 
             // 4️⃣ Set HTTP-only cookie
-                ResponseCookie cookie = ResponseCookie.from(cookieName, jwt)
+            ResponseCookie cookie = ResponseCookie.from(cookieName, jwt)
                     .httpOnly(true)
-                    .secure(false) // true in production (HTTPS)
-                    .sameSite("Lax")
+                    .secure(cookieSecure)
+                    .sameSite(cookieSameSite)
                     .path("/")
                     .maxAge(Duration.ofDays(7))
                     .build();

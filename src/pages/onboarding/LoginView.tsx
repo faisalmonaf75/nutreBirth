@@ -1,7 +1,10 @@
 import React, { useState } from 'react'
+import { GoogleLogin } from '@react-oauth/google'
 import Button from '../../components/common/Button'
 import { StyledInput } from '../../components/common/StyledInput'
 import BrandLogo from '../../components/common/BrandLogo'
+import { loginWithGoogle } from '../../api/auth'
+import { useAuth } from '../../auth/AuthContext'
 
 export interface LoginUserData {
     name?: string
@@ -60,6 +63,9 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
         }
     }
 
+    const { refreshUser } = useAuth()
+    const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
+
     const handleQuickDemo = (demoRole: 'client' | 'coach' = role) => {
         onLogin({
             name: demoRole === 'coach' ? 'Coach Arjun Mehta' : 'faisalmonaf75',
@@ -68,6 +74,26 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
             isNewUser: false,
             role: demoRole,
         })
+    }
+
+    const handleGoogleSuccess = async (credentialResponse: any) => {
+        try {
+            const idToken = credentialResponse?.credential
+            if (!idToken) {
+                throw new Error('Missing Google credential')
+            }
+            const data = await loginWithGoogle(idToken)
+            await refreshUser()
+            onLogin({
+                name: data?.user?.name || 'Client',
+                email: data?.user?.email,
+                phone: '+91 98765 43210',
+                isNewUser: false,
+                role,
+            })
+        } catch {
+            alert('Google sign-in failed. Please try again.')
+        }
     }
 
     return (
@@ -350,26 +376,34 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                         </div>
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                            <button
-                                type="button"
-                                onClick={onGoogleLogin || (() => handleQuickDemo(role))}
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    gap: 10,
-                                    width: '100%',
-                                    padding: '11px 16px',
-                                    borderRadius: 12,
-                                    background: '#f8fafc',
-                                    border: '1.5px solid #cbd5e1',
-                                    color: 'var(--text-main)',
-                                    fontSize: 13,
-                                    fontWeight: 700,
-                                    cursor: 'pointer',
-                                    transition: 'all 0.2s ease',
-                                }}
-                            >
+                            {googleClientId ? (
+                                <div style={{ display: 'flex', justifyContent: 'center' }}>
+                                    <GoogleLogin
+                                        onSuccess={handleGoogleSuccess}
+                                        onError={() => alert('Google sign-in failed')}
+                                    />
+                                </div>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={onGoogleLogin || (() => handleQuickDemo(role))}
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        gap: 10,
+                                        width: '100%',
+                                        padding: '11px 16px',
+                                        borderRadius: 12,
+                                        background: '#f8fafc',
+                                        border: '1.5px solid #cbd5e1',
+                                        color: 'var(--text-main)',
+                                        fontSize: 13,
+                                        fontWeight: 700,
+                                        cursor: 'pointer',
+                                        transition: 'all 0.2s ease',
+                                    }}
+                                >
                                 <svg width="18" height="18" viewBox="0 0 24 24">
                                     <path
                                         fill="#4285F4"
@@ -390,6 +424,7 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                                 </svg>
                                 Continue with Google
                             </button>
+                            )}
 
                             <button
                                 type="button"

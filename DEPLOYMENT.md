@@ -13,27 +13,30 @@
 
 ### Step 2: Create a New Web Service
 1. Click "New +" → "Web Service"
-2. Connect your GitHub repository: `sanu18032002/nutreBirth`
+2. Connect your GitHub repository: `faisalmonaf75/nutreBirth` (`https://github.com/faisalmonaf75/nutreBirth`)
 3. Configure the service:
    - **Name**: `nutrebirth-backend`
    - **Region**: Choose closest to you
    - **Branch**: `main`
    - **Root Directory**: `service`
-   - **Runtime**: `Java`
-   - **Build Command**: `mvn clean install -DskipTests`
-   - **Start Command**: `java -jar target/service-0.0.1-SNAPSHOT.jar`
+   - **Runtime**: `Docker` (uses `service/Dockerfile`)
    - **Instance Type**: `Free`
 
 ### Step 3: Set Environment Variables
 Add these environment variables in Render dashboard:
 
 ```
+SPRING_DATASOURCE_URL=jdbc:postgresql://<host>:<port>/<database>?sslmode=require
+SPRING_DATASOURCE_DRIVER=org.postgresql.Driver
+SPRING_DATASOURCE_USERNAME=<db-username>
+SPRING_DATASOURCE_PASSWORD=<db-password>
+SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.PostgreSQLDialect
 GOOGLE_CLIENT_ID=<your-google-client-id>
-JWT_SECRET=<generate-a-random-secret-key>
+JWT_SECRET=<generate-a-random-32+-char-secret-key>
 APP_CORS_ALLOWED_ORIGINS=https://your-vercel-app.vercel.app
 APP_AUTH_COOKIE_SECURE=true
 APP_AUTH_COOKIE_SAME_SITE=None
-RAZORPAY_KEY_ID=rzp_test_RvWi08hpiUWWFU
+RAZORPAY_KEY_ID=<your-razorpay-key-id>
 RAZORPAY_KEY_SECRET=<your-razorpay-secret>
 ```
 
@@ -52,7 +55,7 @@ Click "Create Web Service" - Render will automatically deploy your backend!
 
 ### Step 2: Import Project
 1. Click "Add New..." → "Project"
-2. Import your repository: `sanu18032002/nutreBirth`
+2. Import your repository: `faisalmonaf75/nutreBirth`
 3. Configure the project:
    - **Framework Preset**: `Vite`
    - **Root Directory**: `./` (leave as is)
@@ -65,7 +68,7 @@ Add these environment variables in Vercel dashboard:
 ```
 VITE_API_BASE_URL=https://nutrebirth-backend.onrender.com
 VITE_GOOGLE_CLIENT_ID=<your-google-client-id>
-VITE_RAZORPAY_KEY_ID=rzp_test_RvWi08hpiUWWFU
+VITE_RAZORPAY_KEY_ID=<your-razorpay-key-id>
 ```
 
 ### Step 4: Deploy
@@ -94,9 +97,9 @@ Once you have your Vercel URL, update the `APP_CORS_ALLOWED_ORIGINS` environment
 
 ## Important Notes
 
-⚠️ **Database**: You're currently using H2 in-memory database. For production:
-- Consider using a persistent database like PostgreSQL (Render offers free tier)
-- Update your `application.yml` to use PostgreSQL
+⚠️ **Database**: Local dev defaults to file-based H2 (`jdbc:h2:file:./data/nutrebirth_db`). For production on Render/Docker (where local disk resets on redeploy):
+- Use a managed PostgreSQL database (e.g., **Supabase** or **Neon**; the `postgresql` driver is already included in `service/pom.xml`)
+- Set the `SPRING_DATASOURCE_*` and `SPRING_JPA_DATABASE_PLATFORM` environment variables listed above
 
 ⚠️ **Free Tier Limitations**:
 - Render: May sleep after 15 minutes of inactivity (takes ~30s to wake up)

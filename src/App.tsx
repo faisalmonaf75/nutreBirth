@@ -307,12 +307,7 @@ export default function App() {
         <MobileFrame>
             {/* 1. Onboarding: Login */}
             {screen === 'login' && (
-                <LoginView
-                    onLogin={handleLogin}
-                    onGoogleLogin={() => {
-                        window.location.href = `${import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'}/oauth2/authorization/google`
-                    }}
-                />
+                <LoginView onLogin={handleLogin} />
             )}
 
             {/* 2. Onboarding: Intake Diagnostics */}

@@ -26,8 +26,8 @@ app:
     cookie-same-site: ${APP_AUTH_COOKIE_SAME_SITE:Lax}
 
 razorpay:
-  key-id: ${RAZORPAY_KEY_ID:rzp_test_RvWi08hpiUWWFU}
-  key-secret: ${RAZORPAY_KEY_SECRET:Ayjd4M7emZCvV8m1DPgfsfQm}
+  key-id: ${RAZORPAY_KEY_ID:}
+  key-secret: ${RAZORPAY_KEY_SECRET:}
 
 logging:
   level:

@@ -33,7 +33,11 @@ export default function PlansSubscriptionView({ onBack }: PlansSubscriptionViewP
                     description: 'Elite Protocol Membership',
                     order_id: order.orderId,
                     handler: async function (response: any) {
-                        await fetch(`${baseUrl}/payment/verify`, {
+                        document.body.style.overflow = ''
+                        document.body.style.position = ''
+                        document.documentElement.style.overflow = ''
+
+                        const verifyRes = await fetch(`${baseUrl}/payment/verify`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             credentials: 'include',
@@ -43,14 +47,28 @@ export default function PlansSubscriptionView({ onBack }: PlansSubscriptionViewP
                                 razorpaySignature: response.razorpay_signature,
                             }),
                         })
-                        await refreshUser()
-                        alert('Upgraded to NutReBirth Elite 🎉')
-                        onBack()
+
+                        if (verifyRes.ok) {
+                            await refreshUser()
+                            alert('Upgraded to NutReBirth Elite 🎉')
+                            onBack()
+                        } else {
+                            alert('Payment verification failed. Please contact support.')
+                        }
+                    },
+                    modal: {
+                        ondismiss: function () {
+                            document.body.style.overflow = ''
+                            document.body.style.position = ''
+                            document.documentElement.style.overflow = ''
+                        },
                     },
                     theme: { color: '#00D4FF' },
                 }
                 const rzp = new (window as any).Razorpay(options)
                 rzp.open()
+            } else if (res.status === 401 || res.status === 403) {
+                alert('Please sign in with Google first to upgrade your account.')
             } else {
                 // Standalone / Offline fallback simulation
                 setTimeout(async () => {
