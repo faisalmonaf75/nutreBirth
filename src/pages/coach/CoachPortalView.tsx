@@ -3,6 +3,7 @@ import Card from '../../components/common/Card'
 import Button from '../../components/common/Button'
 import BrandLogo from '../../components/common/BrandLogo'
 import BookingPortalView from '../mobile/BookingPortalView'
+import TestimonialsSection from '../../components/website/TestimonialsSection'
 import { db } from '../../db'
 import {
     buildCoachClientRoster,
@@ -33,7 +34,7 @@ interface CoachPortalViewProps {
     onSignOut: () => void
 }
 
-type CoachTab = 'clients' | 'meals' | 'schedule' | 'manage'
+type CoachTab = 'clients' | 'meals' | 'schedule' | 'testimonials' | 'manage'
 
 function CoachTabIcon({ id, active }: { id: CoachTab; active: boolean }) {
     const sw = active ? 2.2 : 1.8
@@ -58,6 +59,12 @@ function CoachTabIcon({ id, active }: { id: CoachTab; active: boolean }) {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
                     <rect x="3" y="4" width="18" height="18" rx="3" />
                     <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+            )
+        case 'testimonials':
+            return (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                 </svg>
             )
         case 'manage':
@@ -752,7 +759,16 @@ export default function CoachPortalView({
                 )}
 
                 {/* ================================================================= */}
-                {/* TAB 4: COACH ADMIN DIRECTORY & EVENTS MANAGER */}
+                {/* TAB 4: TESTIMONIALS MODERATION & UPLOAD */}
+                {/* ================================================================= */}
+                {activeTab === 'testimonials' && (
+                    <div style={{ paddingBottom: 12 }}>
+                        <TestimonialsSection moderatorMode={true} />
+                    </div>
+                )}
+
+                {/* ================================================================= */}
+                {/* TAB 5: COACH ADMIN DIRECTORY & EVENTS MANAGER */}
                 {/* ================================================================= */}
                 {activeTab === 'manage' && (
                     <div style={{ margin: '-18px' }}>
@@ -772,6 +788,7 @@ export default function CoachPortalView({
                     { id: 'clients' as const, label: 'Clients' },
                     { id: 'meals' as const, label: 'Meal Logs' },
                     { id: 'schedule' as const, label: 'Schedule' },
+                    { id: 'testimonials' as const, label: 'Testimonials' },
                     { id: 'manage' as const, label: 'Events & Team' },
                 ].map((t) => {
                     const isActive = activeTab === t.id

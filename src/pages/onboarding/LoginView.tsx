@@ -17,9 +17,10 @@ export interface LoginUserData {
 interface LoginViewProps {
     onLogin: (userData: LoginUserData) => void
     onGoogleLogin?: () => void
+    onOpenWebsite?: () => void
 }
 
-export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
+export default function LoginView({ onLogin, onGoogleLogin, onOpenWebsite }: LoginViewProps) {
     const [role, setRole] = useState<'client' | 'coach'>('client')
     const [mode, setMode] = useState<'signin' | 'signup'>('signin')
     
@@ -118,6 +119,26 @@ export default function LoginView({ onLogin, onGoogleLogin }: LoginViewProps) {
                 }}
             >
                 {/* Brand Header (Typographic Wordmark: Golden Capitals + Green Lowercase) */}
+                {onOpenWebsite && (
+                    <div style={{ marginBottom: 12 }}>
+                        <button
+                            type="button"
+                            onClick={onOpenWebsite}
+                            style={{
+                                background: '#ffffff',
+                                border: '1px solid #cbd5e1',
+                                borderRadius: 999,
+                                padding: '6px 12px',
+                                fontSize: 12,
+                                fontWeight: 700,
+                                color: '#065f46',
+                                cursor: 'pointer',
+                            }}
+                        >
+                            ← Website &amp; Testimonials
+                        </button>
+                    </div>
+                )}
                 <div style={{ textAlign: 'center', marginBottom: 24 }}>
                     <div style={{ marginBottom: 8 }}>
                         <BrandLogo size={78} />

@@ -16,6 +16,7 @@ import LogisticsView from './pages/mobile/LogisticsView'
 import CoachChatView from './pages/mobile/CoachChatView'
 import BookingPortalView from './pages/mobile/BookingPortalView'
 import CoachPortalView from './pages/coach/CoachPortalView'
+import LandingWebsiteView from './pages/website/LandingWebsiteView'
 
 // Sub-Pages & Modals
 import PlansSubscriptionView from './pages/mobile/PlansSubscriptionView'
@@ -33,6 +34,7 @@ import type { CheckInEvaluationResult } from './services/checkInEngine'
 import type { TrackId, IntakeDiagnostics, CheckInRecord } from './types'
 
 type ScreenState =
+    | 'website'
     | 'login'
     | 'questionnaire'
     | 'programs'
@@ -45,7 +47,7 @@ type ScreenState =
     | 'coachPortal'
 
 export default function App() {
-    const [screen, setScreen] = useState<ScreenState>('login')
+    const [screen, setScreen] = useState<ScreenState>('website')
     const [activeTab, setActiveTab] = useState<TabId>('hub')
     const [activeTrack, setActiveTrack] = useState<TrackId>('athletic')
     const [showCheckInModal, setShowCheckInModal] = useState(false)
@@ -298,11 +300,23 @@ export default function App() {
     const protocol = getProtocolData(activeTrack)
     const isBottomNavVisible = screen === 'main' && !showCheckInModal
 
+    if (screen === 'website') {
+        return (
+            <LandingWebsiteView
+                onStartOnboarding={() => setScreen('login')}
+                onGoToApp={() => setScreen('main')}
+            />
+        )
+    }
+
     return (
         <MobileFrame>
             {/* 1. Onboarding: Login */}
             {screen === 'login' && (
-                <LoginView onLogin={handleLogin} />
+                <LoginView
+                    onLogin={handleLogin}
+                    onOpenWebsite={() => setScreen('website')}
+                />
             )}
 
             {/* 2. Onboarding: Intake Diagnostics */}
