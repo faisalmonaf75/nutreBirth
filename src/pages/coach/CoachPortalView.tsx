@@ -23,6 +23,7 @@ import {
     type Appointment,
 } from '../../services/bookingService'
 import { wearableService } from '../../services/wearableService'
+import { generate7DayExerciseProgram } from '../../services/exercisePlanEngine'
 import type { HealthCondition } from '../../services/clinicalPlanEngine'
 import type { IntakeDiagnostics } from '../../types'
 
@@ -86,7 +87,7 @@ export default function CoachPortalView({
     const [clientSearch, setClientSearch] = useState('')
     const [overrides, setOverrides] = useState<Record<string, CoachClientOverride>>(() => loadCoachOverrides())
     const [selectedClient, setSelectedClient] = useState<CoachClientProfile | null>(null)
-    const [inspectorTab, setInspectorTab] = useState<'macros' | 'meals' | 'intake'>('macros')
+    const [inspectorTab, setInspectorTab] = useState<'macros' | 'meals' | 'exercise' | 'intake'>('macros')
 
     // Add New Client Modal
     const [showAddClient, setShowAddClient] = useState(false)
@@ -975,11 +976,12 @@ export default function CoachPortalView({
                         </div>
 
                         {/* Sub-tabs inside Inspector */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginBottom: 14 }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4, marginBottom: 14 }}>
                             {[
-                                { id: 'macros' as const, label: 'Macros & Approve' },
-                                { id: 'meals' as const, label: '5-Meal Plan' },
-                                { id: 'intake' as const, label: 'Assessment' },
+                                { id: 'macros' as const, label: 'Macros' },
+                                { id: 'meals' as const, label: '5-Meals' },
+                                { id: 'exercise' as const, label: '7-Day Gym' },
+                                { id: 'intake' as const, label: 'Intake' },
                             ].map((st) => (
                                 <button
                                     key={st.id}
@@ -1065,6 +1067,35 @@ export default function CoachPortalView({
                                 ))}
                             </div>
                         )}
+
+                        {inspectorTab === 'exercise' && (() => {
+                            const exProgram = generate7DayExerciseProgram(selectedClient.intake, selectedClient.trackId)
+                            return (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                    {exProgram.safetyAlerts.length > 0 && (
+                                        <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 8, padding: '8px 10px', fontSize: 10, color: 'var(--accent-green)', fontWeight: 700 }}>
+                                            {exProgram.safetyAlerts.join(' • ')}
+                                        </div>
+                                    )}
+                                    {exProgram.days.map((d) => (
+                                        <div key={d.dayIndex} style={{ background: '#f8fafc', borderRadius: 10, padding: '10px', border: '1px solid #e2e8f0' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 800, marginBottom: 4 }}>
+                                                <span style={{ color: d.isRecoveryDay ? '#b45309' : 'var(--accent-green)' }}>
+                                                    {d.dayName}: {d.theme}
+                                                </span>
+                                                <span style={{ color: 'var(--accent-blue)' }}>{d.estimatedMinutes}m</span>
+                                            </div>
+                                            {d.exercises.map((ex, i) => (
+                                                <div key={i} style={{ fontSize: 11, color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between' }}>
+                                                    <span>• {ex.exercise.name}</span>
+                                                    <strong style={{ color: 'var(--text-main)' }}>{ex.setsRepsBase}</strong>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ))}
+                                </div>
+                            )
+                        })()}
 
                         {inspectorTab === 'intake' && (
                             <div style={{ background: '#f8fafc', borderRadius: 12, padding: '12px', fontSize: 11, display: 'flex', flexDirection: 'column', gap: 6 }}>

@@ -28,7 +28,7 @@ import { createAppointment, type BookingServiceOption } from './services/booking
 
 // DB, Engine & Types
 import { db, seedIfEmpty } from './db'
-import { getProtocolData } from './services/protocolEngine'
+import { getProtocolData, recommendProtocolFromIntake } from './services/protocolEngine'
 import type { CheckInEvaluationResult } from './services/checkInEngine'
 import type { TrackId, IntakeDiagnostics, CheckInRecord } from './types'
 
@@ -171,12 +171,7 @@ export default function App() {
             sex: (merged.sex?.toLowerCase() as 'male' | 'female') || 'male',
         }).catch(() => {})
 
-        let nextTrack: TrackId = activeTrack
-        if (merged.healthConditions?.includes('lactating')) {
-            nextTrack = 'maternal'
-        } else if (merged.healthConditions?.some((c) => c === 'diabetes' || c === 'thyroid' || c === 'hypertension' || c === 'high_cholesterol')) {
-            nextTrack = 'clinical'
-        }
+        const nextTrack: TrackId = recommendProtocolFromIntake(merged).trackId
         setActiveTrack(nextTrack)
 
         syncOnboardedClient({
@@ -188,7 +183,7 @@ export default function App() {
             trackId: nextTrack,
         })
 
-        setScreen('clinicalPlan')
+        setScreen('programs')
     }
 
     const handleSelectProgram = (trackId: TrackId) => {
@@ -322,6 +317,7 @@ export default function App() {
             {/* 3. Onboarding: Program Track Selection */}
             {screen === 'programs' && (
                 <ProgramSelect
+                    intake={intakeData}
                     onBack={() => setScreen('questionnaire')}
                     onSelectProgram={handleSelectProgram}
                 />
@@ -429,12 +425,8 @@ export default function App() {
                                     proteinTargetG: currentPlan.clientSummary.macroTargets.proteinG,
                                 })
                                 .catch(() => {})
-                            if (!intakeData.assignedCoachId) {
-                                setScreen('programs')
-                            } else {
-                                setScreen('main')
-                                setActiveTab('hub')
-                            }
+                            setScreen('main')
+                            setActiveTab('hub')
                         }}
                         onRetakeAssessment={() => setScreen('questionnaire')}
                     />

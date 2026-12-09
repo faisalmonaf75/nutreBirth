@@ -4,6 +4,7 @@ import RuleBadge from '../../components/common/RuleBadge'
 import BrandLogo from '../../components/common/BrandLogo'
 import { getProtocolData } from '../../services/protocolEngine'
 import { generateAutomatedNutritionPlan } from '../../services/clinicalPlanEngine'
+import { generate7DayExerciseProgram } from '../../services/exercisePlanEngine'
 import { getEffectiveClientTargets } from '../../services/coachPortalService'
 import { wearableService } from '../../services/wearableService'
 import type { TrackId, IntakeDiagnostics, CheckInRecord, BiometricTelemetry, WearableDevice } from '../../types'
@@ -37,6 +38,8 @@ export default function HubView({
 }: HubViewProps) {
     const protocol = getProtocolData(trackId)
     const [isRefeedDay, setIsRefeedDay] = useState(refeedActive)
+    const [selectedWorkoutDay, setSelectedWorkoutDay] = useState<number>(() => (new Date().getDay() + 6) % 7)
+    const [exercisePhase, setExercisePhase] = useState<'base' | 'progression'>('base')
     const [telemetry, setTelemetry] = useState<BiometricTelemetry>(wearableService.getLatestTelemetry())
     const [connectedDevices, setConnectedDevices] = useState<WearableDevice[]>(wearableService.getConnectedDevices())
 
@@ -77,6 +80,22 @@ export default function HubView({
             dietaryRestrictionsText: intake?.culturalRestrictions,
         })
     }, [intake])
+
+    const exerciseProgram = useMemo(() => {
+        return generate7DayExerciseProgram(
+            intake || {
+                age: 29,
+                sex: 'Male',
+                weightKg: 76,
+                heightCm: 178,
+                activityLevel: 'Moderately Active (Moderate exercise 3-5 days/week)',
+                exerciseDaysPerWeek: 4,
+            },
+            trackId
+        )
+    }, [intake, trackId])
+
+    const activeWorkoutDay = exerciseProgram.days[selectedWorkoutDay] || exerciseProgram.days[0]
 
     const effectiveTargets = getEffectiveClientTargets('client_local', automatedPlan.clientSummary.macroTargets)
     const assignedCoachName = intake?.assignedCoachName || 'Coach Arjun Mehta'
@@ -518,44 +537,160 @@ export default function HubView({
                     ))}
                 </div>
 
-                {/* Today's Workout Plan */}
-                <div className="section-title">Today's Workout Plan</div>
+                {/* 7-Day Rotating Clinical & Biomechanical Exercise Program */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, marginBottom: 8 }}>
+                    <div className="section-title" style={{ margin: 0 }}>
+                        7-Day Exercise Regime ({exerciseProgram.weeklyTrainingDays}d/wk)
+                    </div>
+                    <div style={{ display: 'flex', gap: 4 }}>
+                        <button
+                            type="button"
+                            onClick={() => setExercisePhase('base')}
+                            style={{
+                                padding: '4px 8px',
+                                borderRadius: 6,
+                                border: exercisePhase === 'base' ? '1px solid var(--accent-green)' : '1px solid #cbd5e1',
+                                background: exercisePhase === 'base' ? '#ecfdf5' : '#ffffff',
+                                color: exercisePhase === 'base' ? 'var(--accent-green)' : 'var(--text-muted)',
+                                fontSize: 9,
+                                fontWeight: 800,
+                                cursor: 'pointer',
+                            }}
+                        >
+                            Wks 1–3
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setExercisePhase('progression')}
+                            style={{
+                                padding: '4px 8px',
+                                borderRadius: 6,
+                                border: exercisePhase === 'progression' ? '1px solid var(--accent-blue)' : '1px solid #cbd5e1',
+                                background: exercisePhase === 'progression' ? '#eff6ff' : '#ffffff',
+                                color: exercisePhase === 'progression' ? 'var(--accent-blue)' : 'var(--text-muted)',
+                                fontSize: 9,
+                                fontWeight: 800,
+                                cursor: 'pointer',
+                            }}
+                        >
+                            Wks 4–6
+                        </button>
+                    </div>
+                </div>
+
+                {/* Day Pills (Mon - Sun) */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, marginBottom: 10 }}>
+                    {exerciseProgram.days.map((day) => {
+                        const active = selectedWorkoutDay === day.dayIndex
+                        return (
+                            <button
+                                key={day.dayIndex}
+                                type="button"
+                                onClick={() => setSelectedWorkoutDay(day.dayIndex)}
+                                style={{
+                                    padding: '7px 2px',
+                                    borderRadius: 8,
+                                    border: active ? '1.5px solid var(--accent-green)' : '1px solid #cbd5e1',
+                                    background: active ? 'var(--accent-green)' : day.isRecoveryDay ? '#f8fafc' : '#ffffff',
+                                    color: active ? '#ffffff' : 'var(--text-main)',
+                                    fontSize: 10,
+                                    fontWeight: 800,
+                                    cursor: 'pointer',
+                                }}
+                            >
+                                {day.shortDay}
+                            </button>
+                        )
+                    })}
+                </div>
+
+                {/* Selected Day Header & Safety Alerts */}
+                <div
+                    style={{
+                        background: activeWorkoutDay.isRecoveryDay ? '#fefce8' : '#ecfdf5',
+                        border: activeWorkoutDay.isRecoveryDay ? '1px solid #fde68a' : '1px solid #a7f3d0',
+                        borderRadius: 12,
+                        padding: '10px 12px',
+                        marginBottom: 10,
+                    }}
+                >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div>
+                            <div style={{ fontSize: 10, fontWeight: 800, color: activeWorkoutDay.isRecoveryDay ? '#b45309' : 'var(--accent-green)', textTransform: 'uppercase' }}>
+                                {activeWorkoutDay.dayName} • {activeWorkoutDay.isRecoveryDay ? 'Active Recovery' : 'Training Day'}
+                            </div>
+                            <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-main)' }}>
+                                {activeWorkoutDay.theme}
+                            </div>
+                        </div>
+                        <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--accent-blue)' }}>
+                            ~{activeWorkoutDay.estimatedMinutes} min
+                        </span>
+                    </div>
+                    {exerciseProgram.safetyAlerts.length > 0 && (
+                        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 6 }}>
+                            {exerciseProgram.safetyAlerts[0]}
+                        </div>
+                    )}
+                </div>
+
                 <div style={{ marginBottom: 20 }}>
-                    {protocol.workoutPlans.map((w, idx) => (
+                    {activeWorkoutDay.exercises.map((item, idx) => (
                         <div
-                            key={idx}
+                            key={item.exercise.id + '_' + idx}
                             className="card"
                             style={{
                                 padding: '14px',
                                 marginBottom: 10,
-                                borderLeft: '3px solid var(--accent-green)',
+                                borderLeft: '4px solid var(--accent-green)',
                             }}
                         >
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    gap: 8,
-                                }}
-                            >
-                                <div style={{ fontSize: 14, fontWeight: 700 }}>{w.name}</div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+                                <div>
+                                    <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--accent-blue)', textTransform: 'uppercase' }}>
+                                        {item.exercise.specificFocus} • {item.exercise.movementPattern}
+                                    </div>
+                                    <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-main)', marginTop: 2 }}>
+                                        {item.exercise.name}
+                                    </div>
+                                </div>
                                 <div
                                     style={{
                                         fontSize: 10,
-                                        background: 'rgba(0, 255, 136, 0.1)',
-                                        color: 'var(--accent-green)',
-                                        padding: '3px 8px',
+                                        background: exercisePhase === 'base' ? '#ecfdf5' : '#eff6ff',
+                                        color: exercisePhase === 'base' ? 'var(--accent-green)' : 'var(--accent-blue)',
+                                        border: exercisePhase === 'base' ? '1px solid #a7f3d0' : '1px solid #bfdbfe',
+                                        padding: '4px 8px',
                                         borderRadius: 6,
                                         fontWeight: 800,
                                         flexShrink: 0,
                                     }}
                                 >
-                                    {w.sets}
+                                    {exercisePhase === 'base' ? item.setsRepsBase : item.setsRepsProgression}
                                 </div>
                             </div>
                             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.4 }}>
-                                {w.notes}
+                                💡 {item.rationale}
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+                                <span style={{ fontSize: 9, fontWeight: 700, color: 'var(--text-muted)' }}>
+                                    {item.exercise.targetPopulation} • Contraindications: {item.exercise.contraindications}
+                                </span>
+                                {item.exercise.youtubeLink && (
+                                    <a
+                                        href={item.exercise.youtubeLink}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        style={{
+                                            fontSize: 10,
+                                            fontWeight: 800,
+                                            color: 'var(--accent-blue)',
+                                            textDecoration: 'none',
+                                        }}
+                                    >
+                                        ▶ Form Video
+                                    </a>
+                                )}
                             </div>
                         </div>
                     ))}

@@ -258,3 +258,91 @@ export function calculateTrackTargets(intake: IntakeDiagnostics, trackId: TrackI
         fat,
     }
 }
+
+export interface ProtocolRecommendation {
+    trackId: TrackId
+    headline: string
+    reason: string
+}
+
+/**
+ * Recommends one primary protocol from the user's intake questionnaire
+ * so undecided or confused users have a clear, personalized starting point.
+ */
+export function recommendProtocolFromIntake(intake?: IntakeDiagnostics): ProtocolRecommendation {
+    if (!intake) {
+        return {
+            trackId: 'athletic',
+            headline: 'Best All-Around Starter',
+            reason: 'Not sure where to start? This balanced protocol adapts to your daily targets and builds steady strength and nutrition habits.',
+        }
+    }
+
+    const condText = (intake.medicalConditionsText || '').toLowerCase()
+    const goalText = (intake.primaryNutritionGoal || '').toLowerCase()
+    const exerciseTypesText = (intake.exerciseTypes || []).join(' ').toLowerCase()
+    const jointList = (intake.jointLimitations || []).filter((j) => j && j.toLowerCase() !== 'none')
+
+    if (
+        intake.healthConditions?.includes('lactating') ||
+        /\b(pregnan|prenatal|pre-natal|postnatal|post-natal|postpartum|lactat|breastfeed|gestational)\b/.test(condText)
+    ) {
+        return {
+            trackId: 'maternal',
+            headline: 'Matched to Maternal & Recovery Profile',
+            reason: 'Prioritizes folate, calcium, hydration, and spine-safe, pelvic-floor-friendly movement based on your intake.',
+        }
+    }
+
+    if (
+        intake.healthConditions?.some((c) => c === 'diabetes' || c === 'thyroid' || c === 'hypertension' || c === 'high_cholesterol') ||
+        /\b(diabet|pcos|thyroid|hypertension|bp|blood pressure|cholesterol|insulin|prediabet|metabolic|fatty liver|cardiac)\b/.test(condText)
+    ) {
+        return {
+            trackId: 'clinical',
+            headline: 'Matched to Metabolic & Clinical Profile',
+            reason: 'Focuses on low-glycemic foods, high fiber (>35g/day), and low-impact Zone 2 training tailored to your health markers.',
+        }
+    }
+
+    if (
+        jointList.length > 0 ||
+        /\b(injur|rehab|pain|knee|back|shoulder|ankle|hip|spine|arthritis|physio|mobility)\b/.test(`${condText} ${goalText}`)
+    ) {
+        return {
+            trackId: 'rehab',
+            headline: 'Matched to Joint & Recovery Needs',
+            reason: 'Emphasizes correctional mobility, joint-friendly resistance, and safe progression around your noted limitations.',
+        }
+    }
+
+    if (
+        /\b(boxing|mma|wrestl|martial|kickbox|bjj|jiu-jitsu|combat|sparring|muay thai|judo|karate)\b/.test(
+            `${exerciseTypesText} ${goalText}`
+        )
+    ) {
+        return {
+            trackId: 'combat',
+            headline: 'Matched to Combat & Conditioning Profile',
+            reason: 'Targets anaerobic gas-tank conditioning, rotational power, and fight-week fueling aligned with your training.',
+        }
+    }
+
+    const isHighlyActive =
+        (intake.exerciseDaysPerWeek ?? 0) >= 4 ||
+        /\b(vigorous|very active|athlete|heavy)\b/i.test(intake.activityLevel || '')
+
+    if (isHighlyActive || intake.primaryGoal === 'build_muscle' || intake.primaryGoal === 'recomp') {
+        return {
+            trackId: 'athletic',
+            headline: 'Matched to Performance & Body Recomp',
+            reason: 'Combines high-protein macro cycling with progressive strength and conditioning for your activity level and goals.',
+        }
+    }
+
+    return {
+        trackId: 'athletic',
+        headline: 'Best All-Around Protocol for You',
+        reason: 'Unsure which track fits best? Start here for balanced macros, sustainable fat loss or maintenance, and guided daily workouts.',
+    }
+}
