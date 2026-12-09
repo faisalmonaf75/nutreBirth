@@ -40,6 +40,11 @@ const FEATURES = [
         title: 'Live Coach-Client Sync Portal',
         desc: 'Every questionnaire answer, selected protocol, and coach choice syncs immediately to the Coach Portal for real-time guidance.',
     },
+    {
+        icon: '⚙️',
+        title: 'Durable Render Workflows (researchAgent)',
+        desc: 'Background orchestration using checkpointed ctx.step, durable ctx.sleep, and isolated ctx.invoke tasks for reliable AI research & async pipelines.',
+    },
 ]
 
 const ONBOARDING_STEPS = [
