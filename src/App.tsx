@@ -47,8 +47,25 @@ type ScreenState =
     | 'clinicalPlan'
     | 'coachPortal'
 
+function getInitialScreen(): ScreenState {
+    if (typeof window !== 'undefined') {
+        const path = window.location.pathname.toLowerCase()
+        const params = new URLSearchParams(window.location.search)
+        if (
+            path === '/app' ||
+            path.startsWith('/app/') ||
+            params.get('mode') === 'app' ||
+            params.get('app') === '1' ||
+            params.get('app') === 'true'
+        ) {
+            return 'login'
+        }
+    }
+    return 'website'
+}
+
 export default function App() {
-    const [screen, setScreen] = useState<ScreenState>('website')
+    const [screen, setScreen] = useState<ScreenState>(() => getInitialScreen())
     const [activeTab, setActiveTab] = useState<TabId>('hub')
     const [activeTrack, setActiveTrack] = useState<TrackId>('athletic')
     const [showCheckInModal, setShowCheckInModal] = useState(false)
