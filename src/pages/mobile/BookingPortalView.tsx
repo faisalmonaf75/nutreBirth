@@ -23,9 +23,11 @@ import {
     type EventItem,
     type ServiceType,
 } from '../../services/bookingService'
+import { isOwnerUser, OWNER_EMAIL } from '../../services/ownerAuthService'
 
 interface BookingPortalViewProps {
     isCoachMode?: boolean
+    isOwner?: boolean
     clientName?: string
     clientEmail?: string
     onNavigatePlans: () => void
@@ -42,12 +44,14 @@ const CATEGORY_META: Record<ServiceType, { label: string; icon: string; badgeBg:
 
 export default function BookingPortalView({
     isCoachMode = false,
+    isOwner,
     clientName,
     clientEmail,
     onNavigatePlans,
     onNavigateSupport,
     onRetakeOnboarding,
 }: BookingPortalViewProps) {
+    const canManageDirectory = Boolean(isCoachMode && (isOwner ?? isOwnerUser(clientEmail, clientName)))
     const [appointments, setAppointments] = useState<Appointment[]>(() => loadAppointments())
     const [specialists, setSpecialists] = useState<BookingServiceOption[]>(() => loadSpecialists())
     const [events, setEvents] = useState<EventItem[]>(() => loadEvents())
@@ -226,6 +230,7 @@ export default function BookingPortalView({
             credentials: '',
             phone: '',
             email: '',
+            bookingLink: '',
             clinicLocation: '',
             bio: '',
             description: '',
@@ -467,7 +472,7 @@ export default function BookingPortalView({
                     <div className="section-title" style={{ margin: 0 }}>
                         🌟 Wellness Events &amp; Workshops
                     </div>
-                    {isCoachMode && (
+                    {canManageDirectory && (
                         <button
                             type="button"
                             onClick={openNewEventModal}
@@ -486,6 +491,23 @@ export default function BookingPortalView({
                         </button>
                     )}
                 </div>
+
+                {isCoachMode && !canManageDirectory && (
+                    <div
+                        style={{
+                            marginBottom: 12,
+                            padding: '10px 12px',
+                            borderRadius: 12,
+                            background: '#fffbeb',
+                            border: '1px solid #fde68a',
+                            color: '#92400e',
+                            fontSize: 11.5,
+                            fontWeight: 600,
+                        }}
+                    >
+                        🔒 Owner-Only Controls: Only <strong>{OWNER_EMAIL}</strong> can add/edit events, attach links, or onboard doctors, coaches, and specialists.
+                    </div>
+                )}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 22 }}>
                     {events.map((evt) => (
@@ -532,7 +554,7 @@ export default function BookingPortalView({
                                         </div>
                                         <h3 style={{ margin: '3px 0 4px', fontSize: 15, color: 'var(--text-main)' }}>{evt.title}</h3>
                                     </div>
-                                    {isCoachMode && (
+                                    {canManageDirectory && (
                                         <button
                                             type="button"
                                             onClick={() => setEditingEvent({ ...evt })}
@@ -615,7 +637,7 @@ export default function BookingPortalView({
                     <div className="section-title" style={{ margin: 0 }}>
                         Specialists &amp; Care Team
                     </div>
-                    {isCoachMode && (
+                    {canManageDirectory && (
                         <button
                             type="button"
                             onClick={openNewSpecialistModal}
@@ -739,10 +761,23 @@ export default function BookingPortalView({
                                             </div>
                                         )}
                                         {service.clinicLocation && <div>📍 {service.clinicLocation}</div>}
+                                        {service.bookingLink && (
+                                            <div>
+                                                🔗{' '}
+                                                <a
+                                                    href={service.bookingLink}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    style={{ color: 'var(--accent-green)', fontWeight: 700, textDecoration: 'underline' }}
+                                                >
+                                                    Direct Booking / Onboarding Link
+                                                </a>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
 
-                                {isCoachMode && (
+                                {canManageDirectory && (
                                     <button
                                         type="button"
                                         onClick={() => openEditSpecialistModal(service)}
@@ -1369,6 +1404,17 @@ export default function BookingPortalView({
                                     value={editingSpecialist.clinicLocation}
                                     onChange={(e) => setEditingSpecialist({ ...editingSpecialist, clinicLocation: e.target.value })}
                                     placeholder="Clinic address or Telehealth"
+                                />
+                            </div>
+
+                            <div className="input-group">
+                                <label className="input-label">Booking / Meeting Link (Zoom, Meet, Calendly)</label>
+                                <input
+                                    type="url"
+                                    className="styled-input"
+                                    value={editingSpecialist.bookingLink || ''}
+                                    onChange={(e) => setEditingSpecialist({ ...editingSpecialist, bookingLink: e.target.value })}
+                                    placeholder="https://meet.google.com/... or https://calendly.com/..."
                                 />
                             </div>
 

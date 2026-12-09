@@ -8,6 +8,7 @@ export interface BookingServiceOption {
     credentials: string
     phone: string
     email: string
+    bookingLink?: string
     clinicLocation: string
     bio?: string
     description: string

@@ -26,6 +26,7 @@ import AutomatedPlanView from './components/clinical/AutomatedPlanView'
 import { generateAutomatedNutritionPlan } from './services/clinicalPlanEngine'
 import { syncOnboardedClient } from './services/coachPortalService'
 import { createAppointment, type BookingServiceOption } from './services/bookingService'
+import { isOwnerUser } from './services/ownerAuthService'
 
 // DB, Engine & Types
 import { db, seedIfEmpty } from './db'
@@ -298,6 +299,7 @@ export default function App() {
     }
 
     const protocol = getProtocolData(activeTrack)
+    const isOwner = isOwnerUser(clientEmail, intakeData.fullName)
     const isBottomNavVisible = screen === 'main' && !showCheckInModal
 
     if (screen === 'website') {
@@ -372,6 +374,7 @@ export default function App() {
                     {activeTab === 'logistics' && <LogisticsView trackId={activeTrack} />}
                     {activeTab === 'booking' && (
                         <BookingPortalView
+                            isOwner={isOwner}
                             clientName={intakeData.fullName || 'faisalmonaf75'}
                             clientEmail={clientEmail}
                             onNavigatePlans={() => setScreen('plans')}
@@ -387,6 +390,8 @@ export default function App() {
             {screen === 'coachPortal' && (
                 <CoachPortalView
                     localIntake={intakeData}
+                    isOwner={isOwner}
+                    userEmail={clientEmail}
                     onSwitchToClient={() => {
                         setScreen('main')
                         setActiveTab('hub')

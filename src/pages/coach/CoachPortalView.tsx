@@ -30,6 +30,8 @@ import type { IntakeDiagnostics } from '../../types'
 
 interface CoachPortalViewProps {
     localIntake: IntakeDiagnostics
+    isOwner?: boolean
+    userEmail?: string
     onSwitchToClient: () => void
     onSignOut: () => void
 }
@@ -79,6 +81,8 @@ function CoachTabIcon({ id, active }: { id: CoachTab; active: boolean }) {
 
 export default function CoachPortalView({
     localIntake,
+    isOwner = false,
+    userEmail,
     onSwitchToClient,
     onSignOut,
 }: CoachPortalViewProps) {
@@ -774,6 +778,8 @@ export default function CoachPortalView({
                     <div style={{ margin: '-18px' }}>
                         <BookingPortalView
                             isCoachMode={true}
+                            isOwner={isOwner}
+                            clientEmail={userEmail}
                             onNavigatePlans={() => {}}
                             onNavigateSupport={() => {}}
                             onRetakeOnboarding={onSignOut}
