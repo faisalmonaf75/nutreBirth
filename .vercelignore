@@ -1,0 +1,8 @@
+node_modules
+service
+.tools
+.git
+.env.local
+dist
+*.log
+*.xlsx
