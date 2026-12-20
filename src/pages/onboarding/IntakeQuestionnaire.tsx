@@ -270,11 +270,11 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                         <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--accent-cyan)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
                             Step {step} of {totalSteps}: {
-                                step === 1 ? 'Core Biometrics (Q1-Q4)' :
-                                step === 2 ? 'Goal & Commitment (Q5-Q6, Q17)' :
-                                step === 3 ? 'Medical & Allergies (Q7-Q10)' :
-                                step === 4 ? 'Physical Regimen (Q11-Q13, Q18)' :
-                                'Habits & Circadian Rhythms (Q14-Q16, Q19)'
+                                step === 1 ? 'Core Biometrics (Q1–Q4)' :
+                                step === 2 ? 'Goal & Tracking (Q5–Q7)' :
+                                step === 3 ? 'Medical & Allergies (Q8–Q11)' :
+                                step === 4 ? 'Physical Regimen (Q12–Q15)' :
+                                'Habits & Circadian Rhythms (Q16–Q19)'
                             }
                         </span>
                         <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)' }}>
@@ -604,10 +604,10 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                             </div>
                         </div>
 
-                        {/* Q17: Food Tracking Method */}
+                        {/* Q7: Food Tracking Method */}
                         <div style={{ marginBottom: 24 }}>
                             <label className="input-label" style={{ display: 'block', marginBottom: 8 }}>
-                                17. Do you currently track your daily meals?
+                                7. Do you currently track your daily meals?
                             </label>
                             <StyledSelect
                                 value={foodTrackingMethod}
@@ -643,9 +643,9 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                             Direct clinical safeguards: Food contraindications and maximum safe gram allowances will be applied.
                         </p>
 
-                        {/* Q7: Current Medical Conditions */}
+                        {/* Q8: Current Medical Conditions */}
                         <label className="input-label" style={{ display: 'block', marginBottom: 6 }}>
-                            7. Diagnosed Medical Conditions / Health Profiles
+                            8. Diagnosed Medical Conditions / Health Profiles
                         </label>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
                             {[
@@ -691,10 +691,10 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                             placeholder="e.g., PCOS, mild fatty liver, migraine, acid reflux"
                         />
 
-                        {/* Q8: Medications & Supplements */}
+                        {/* Q9: Medications & Supplements */}
                         <div style={{ marginBottom: 16 }}>
                             <label className="input-label" style={{ display: 'block', marginBottom: 6 }}>
-                                8. Current Medications & Supplements (with dosages)
+                                9. Current Medications & Supplements (with dosages)
                             </label>
                             <textarea
                                 value={medications}
@@ -716,10 +716,10 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                             />
                         </div>
 
-                        {/* Q9: Food Allergies */}
+                        {/* Q10: Food Allergies */}
                         <div style={{ marginBottom: 14 }}>
                             <label className="input-label" style={{ display: 'block', marginBottom: 6 }}>
-                                9. Food Allergies or Intolerances
+                                10. Food Allergies or Intolerances
                             </label>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                                 {[
@@ -760,10 +760,10 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                             </div>
                         </div>
 
-                        {/* Q10: Other Allergies */}
+                        {/* Q11: Other Allergies */}
                         {allergies.includes('Other') && (
                             <StyledInput
-                                label="10. Specific allergy details (if Other selected)"
+                                label="11. Specific allergy details (if Other selected)"
                                 type="text"
                                 value={otherAllergies}
                                 onChange={(e) => setOtherAllergies(e.target.value)}
@@ -791,10 +791,10 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                             4. Activity Level & Fitness
                         </div>
 
-                        {/* Q11: Daily Activity Level */}
+                        {/* Q12: Daily Activity Level */}
                         <div style={{ marginBottom: 18 }}>
                             <label className="input-label" style={{ display: 'block', marginBottom: 8 }}>
-                                11. Typical Daily Activity Level
+                                12. Typical Daily Activity Level
                             </label>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                                 {[
@@ -829,10 +829,10 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                             </div>
                         </div>
 
-                        {/* Q12: Exercise Days Per Week */}
+                        {/* Q13: Exercise Days Per Week */}
                         <div style={{ marginBottom: 18 }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                                <label className="input-label">12. Exercise Days Per Week</label>
+                                <label className="input-label">13. Exercise Days Per Week</label>
                                 <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--accent-cyan)' }}>
                                     {exerciseDaysPerWeek} Days / Week
                                 </span>
@@ -860,10 +860,10 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                             </div>
                         </div>
 
-                        {/* Q13: Exercise Types */}
+                        {/* Q14: Exercise Types */}
                         <div style={{ marginBottom: 18 }}>
                             <label className="input-label" style={{ display: 'block', marginBottom: 6 }}>
-                                13. Primary Exercise Types (Select all that apply)
+                                14. Primary Exercise Types (Select all that apply)
                             </label>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
                                 {[
@@ -903,10 +903,10 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                             </div>
                         </div>
 
-                        {/* Q18: Water Intake Per Day */}
+                        {/* Q15: Water Intake Per Day */}
                         <div style={{ marginBottom: 24 }}>
                             <label className="input-label" style={{ display: 'block', marginBottom: 6 }}>
-                                18. Daily Water Intake (Approximate)
+                                15. Daily Water Intake (Approximate)
                             </label>
                             <StyledSelect
                                 value={waterIntake}
@@ -940,10 +940,10 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                             5. Dietary Habits & Circadian Timings
                         </div>
 
-                        {/* Q14: Rating of current dietary habits (1 to 5) */}
+                        {/* Q16: Rating of current dietary habits (1 to 5) */}
                         <div style={{ marginBottom: 18 }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                                <label className="input-label">14. Rating of current dietary habits</label>
+                                <label className="input-label">16. Rating of current dietary habits</label>
                                 <span style={{ fontSize: 13, fontWeight: 900, color: 'var(--accent-cyan)' }}>
                                     {dietaryHabitsRating} of 5 Stars
                                 </span>
@@ -975,10 +975,10 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                             </div>
                         </div>
 
-                        {/* Q15: Weekly Consumption Frequency Grid */}
+                        {/* Q17: Weekly Consumption Frequency Grid */}
                         <div style={{ marginBottom: 20 }}>
                             <label className="input-label" style={{ display: 'block', marginBottom: 6 }}>
-                                15. Weekly Consumption Frequency
+                                17. Weekly Consumption Frequency
                             </label>
 
                             {[
@@ -1033,8 +1033,8 @@ export default function IntakeQuestionnaire({ initialData, onSubmit, onBack }: I
                             ))}
                         </div>
 
-                        {/* Q16: Wake-up & Bedtime Circadian Rhythm */}
-                        <div className="section-title">16. Circadian Schedule (Meal Timings)</div>
+                        {/* Q18: Wake-up & Bedtime Circadian Rhythm */}
+                        <div className="section-title">18. Circadian Schedule (Meal Timings)</div>
                         <div className="grid-2" style={{ marginBottom: 16 }}>
                             <StyledSelect
                                 label="Usual Wake-up Time"
