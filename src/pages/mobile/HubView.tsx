@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import Card from '../../components/common/Card'
 import RuleBadge from '../../components/common/RuleBadge'
 import BrandLogo from '../../components/common/BrandLogo'
+import CollapsibleSection from '../../components/common/CollapsibleSection'
 import { getProtocolData } from '../../services/protocolEngine'
 import { generateAutomatedNutritionPlan } from '../../services/clinicalPlanEngine'
 import { generate7DayExerciseProgram } from '../../services/exercisePlanEngine'
@@ -42,6 +43,32 @@ export default function HubView({
     const [exercisePhase, setExercisePhase] = useState<'base' | 'progression'>('base')
     const [telemetry, setTelemetry] = useState<BiometricTelemetry>(wearableService.getLatestTelemetry())
     const [connectedDevices, setConnectedDevices] = useState<WearableDevice[]>(wearableService.getConnectedDevices())
+
+    const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+        wearables: false,
+        actions: false,
+        targets: true,
+        meals: false,
+        exercise: false,
+        rules: false,
+    })
+
+    const toggleSection = (key: string) => {
+        setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }))
+    }
+
+    const allExpanded = Object.values(openSections).every(Boolean)
+    const toggleAllSections = () => {
+        const next = !allExpanded
+        setOpenSections({
+            wearables: next,
+            actions: next,
+            targets: next,
+            meals: next,
+            exercise: next,
+            rules: next,
+        })
+    }
 
     useEffect(() => {
         const unsubT = wearableService.subscribeTelemetry(setTelemetry)
@@ -151,21 +178,50 @@ export default function HubView({
             </header>
 
             <div className="content">
-                {/* Real-time Wearable Biometrics Ticker Pill */}
-                {activeDevice && (
-                    <div
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                    <div className="db-badge" style={{ marginBottom: 0 }}>
+                        🩺 {assignedCoachName} {effectiveTargets.coachApproved ? '• ✓ Approved' : '• Mifflin–St Jeor'}
+                    </div>
+                    <button
+                        type="button"
+                        onClick={toggleAllSections}
                         style={{
-                            background: '#f8fafc',
-                            border: '1px solid #cbd5e1',
-                            borderRadius: 12,
-                            padding: '8px 12px',
-                            marginBottom: 14,
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            fontSize: 11,
+                            background: '#ffffff',
+                            border: '1px solid #c69e4e',
+                            color: '#113222',
+                            borderRadius: 999,
+                            padding: '5px 10px',
+                            fontSize: 10,
+                            fontWeight: 800,
+                            cursor: 'pointer',
+                            flexShrink: 0,
                         }}
                     >
+                        {allExpanded ? 'Collapse All ▴' : 'Expand All ▾'}
+                    </button>
+                </div>
+
+                {/* 1. Real-time Wearable Biometrics (Collapsible) */}
+                {activeDevice && (
+                    <CollapsibleSection
+                        title="Live Wearable Sync"
+                        icon="⌚"
+                        summary={`${activeDevice.name} • ❤️ ${telemetry.heartRate} bpm • 👣 ${telemetry.steps.toLocaleString()}`}
+                        isOpen={openSections.wearables}
+                        onToggle={() => toggleSection('wearables')}
+                    >
+                        <div
+                            style={{
+                                background: '#f5f2e9',
+                                border: '1px solid #dfd8c8',
+                                borderRadius: 12,
+                                padding: '10px 12px',
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                fontSize: 11,
+                            }}
+                        >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                             <span
                                 style={{
@@ -191,9 +247,18 @@ export default function HubView({
                             </span>
                         </div>
                     </div>
+                    </CollapsibleSection>
                 )}
 
-                {/* 1. Weekly Check-In Trigger Card */}
+                {/* 2. Weekly Check-In & Automated Diet Plan (Collapsible) */}
+                {(onOpenCheckIn || onOpenClinicalPlan) && (
+                    <CollapsibleSection
+                        title="Check-In & Clinical Diet Plan"
+                        icon="🥗"
+                        summary={latestCheckIn ? `Last Check-In: ${latestCheckIn.weightKg}kg • View Clinical Plan` : 'Log Weekly Check-In & View Personalized Diet'}
+                        isOpen={openSections.actions}
+                        onToggle={() => toggleSection('actions')}
+                    >
                 {onOpenCheckIn && (
                     <div
                         style={{
@@ -240,11 +305,11 @@ export default function HubView({
                     <div
                         onClick={onOpenClinicalPlan}
                         style={{
-                            background: 'linear-gradient(135deg, rgba(0, 255, 136, 0.12), rgba(0, 212, 255, 0.08))',
-                            border: '1px solid rgba(0, 255, 136, 0.35)',
+                            background: 'linear-gradient(135deg, rgba(17, 50, 34, 0.06), rgba(198, 158, 78, 0.12))',
+                            border: '1px solid #c69e4e',
                             borderRadius: 14,
                             padding: '12px 14px',
-                            marginBottom: 16,
+                            marginBottom: 0,
                             display: 'flex',
                             justifyContent: 'space-between',
                             alignItems: 'center',
@@ -267,17 +332,19 @@ export default function HubView({
                             style={{
                                 fontSize: 10,
                                 fontWeight: 800,
-                                color: 'var(--accent-green)',
+                                color: '#113222',
                                 textTransform: 'uppercase',
                                 padding: '6px 10px',
-                                background: 'rgba(0, 255, 136, 0.15)',
+                                background: '#f5f2e9',
                                 borderRadius: 8,
-                                border: '1px solid var(--accent-green)',
+                                border: '1px solid #c69e4e',
                             }}
                         >
                             View →
                         </span>
                     </div>
+                )}
+                    </CollapsibleSection>
                 )}
 
                 {/* 2. Refeed State Banner & Toggle */}
@@ -285,8 +352,8 @@ export default function HubView({
                     <div
                         style={{
                             background: isRefeedDay
-                                ? 'linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(41, 98, 255, 0.2))'
-                                : '#161b22',
+                                ? '#eef3ef'
+                                : '#f5f2e9',
                             border: `1px solid ${isRefeedDay ? 'var(--accent-cyan)' : 'var(--border-color)'}`,
                             borderRadius: 14,
                             padding: '12px 14px',
@@ -322,29 +389,15 @@ export default function HubView({
                     </div>
                 )}
 
-                <div className="db-badge">
-                    🩺 Coach: {assignedCoachName} {effectiveTargets.coachApproved ? '• ✓ Coach Approved' : '• Mifflin–St Jeor Active'}
-                </div>
-
-                {effectiveTargets.coachNote && (
-                    <div
-                        style={{
-                            background: '#eff6ff',
-                            border: '1px solid #bfdbfe',
-                            borderRadius: 10,
-                            padding: '8px 12px',
-                            marginBottom: 12,
-                            fontSize: 11,
-                            color: 'var(--accent-blue)',
-                            fontWeight: 600,
-                        }}
-                    >
-                        💬 <strong>{assignedCoachName}:</strong> {effectiveTargets.coachNote}
-                    </div>
-                )}
-
-                {/* Daily Targets & Mifflin-St Jeor Metabolic Breakdown Card */}
-                <Card gradient borderColor="var(--accent-cyan)" style={{ marginBottom: 20 }}>
+                {/* 3. Daily Targets & Mifflin-St Jeor Metabolic Breakdown (Collapsible) */}
+                <CollapsibleSection
+                    title="Daily Macro & BMR Targets"
+                    icon="🎯"
+                    summary={`${activeDailyTargets.calories} kcal • P ${activeDailyTargets.protein}g • C ${activeDailyTargets.carbs}g • F ${activeDailyTargets.fat}g`}
+                    isOpen={openSections.targets}
+                    onToggle={() => toggleSection('targets')}
+                >
+                <Card style={{ marginBottom: 0, border: 'none', padding: 0, boxShadow: 'none' }}>
                     <div
                         style={{
                             display: 'flex',
@@ -472,12 +525,17 @@ export default function HubView({
                         ))}
                     </div>
                 </Card>
+                </CollapsibleSection>
 
-                {/* Today's Nutrition Plan (Live Filtered from 56-Food Master DB) */}
-                <div className="section-title">
-                    {isRefeedDay ? "Today's Nutrition Plan (Refeed Gram Weights)" : "Today's Personalized Meal Plan"}
-                </div>
-                <div style={{ marginBottom: 20 }}>
+                {/* 4. Today's Personalized Meal Plan (Collapsible) */}
+                <CollapsibleSection
+                    title={isRefeedDay ? "Today's Nutrition Plan (Refeed)" : "Today's Personalized Meal Plan"}
+                    icon="🍽️"
+                    summary={`${automatedPlan.meals.length} Meals • ${activeDailyTargets.calories} kcal total`}
+                    isOpen={openSections.meals}
+                    onToggle={() => toggleSection('meals')}
+                >
+                <div style={{ marginBottom: 0 }}>
                     {automatedPlan.meals.map((meal, idx) => (
                         <div
                             key={idx}
@@ -536,11 +594,19 @@ export default function HubView({
                         </div>
                     ))}
                 </div>
+                </CollapsibleSection>
 
-                {/* 7-Day Rotating Clinical & Biomechanical Exercise Program */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, marginBottom: 8 }}>
+                {/* 5. 7-Day Rotating Exercise Regime (Collapsible) */}
+                <CollapsibleSection
+                    title={`7-Day Exercise Regime (${exerciseProgram.weeklyTrainingDays}d/wk)`}
+                    icon="🏋️"
+                    summary={`${activeWorkoutDay.dayName} • ${activeWorkoutDay.focus} (${activeWorkoutDay.exercises.length} exercises)`}
+                    isOpen={openSections.exercise}
+                    onToggle={() => toggleSection('exercise')}
+                >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                     <div className="section-title" style={{ margin: 0 }}>
-                        7-Day Exercise Regime ({exerciseProgram.weeklyTrainingDays}d/wk)
+                        Phase &amp; Day Selector
                     </div>
                     <div style={{ display: 'flex', gap: 4 }}>
                         <button
@@ -695,9 +761,16 @@ export default function HubView({
                         </div>
                     ))}
                 </div>
+                </CollapsibleSection>
 
-                {/* Applied AI Rules (The "Why") */}
-                <div className="section-title">Applied AI Rules (The &quot;Why&quot;)</div>
+                {/* 6. Applied AI Rules (Collapsible) */}
+                <CollapsibleSection
+                    title='Applied AI Rules (The "Why")'
+                    icon="🧠"
+                    summary={`${protocol.nutritionRules.length} Nutrition • ${protocol.exerciseRules.length} Exercise Directives`}
+                    isOpen={openSections.rules}
+                    onToggle={() => toggleSection('rules')}
+                >
                 <Card style={{ fontSize: 12, lineHeight: 1.5, marginBottom: 12 }}>
                     <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--accent-cyan)', marginBottom: 10, textTransform: 'uppercase' }}>
                         Nutrition Directives
@@ -711,7 +784,7 @@ export default function HubView({
                                 alignItems: 'flex-start',
                                 marginBottom: idx === protocol.nutritionRules.length - 1 ? 0 : 10,
                                 paddingBottom: idx === protocol.nutritionRules.length - 1 ? 0 : 10,
-                                borderBottom: idx === protocol.nutritionRules.length - 1 ? 'none' : '1px solid #1f2937',
+                                borderBottom: idx === protocol.nutritionRules.length - 1 ? 'none' : '1px solid #dfd8c8',
                             }}
                         >
                             <RuleBadge type={rule.type} color={rule.color} />
@@ -733,7 +806,7 @@ export default function HubView({
                                 alignItems: 'flex-start',
                                 marginBottom: idx === protocol.exerciseRules.length - 1 ? 0 : 10,
                                 paddingBottom: idx === protocol.exerciseRules.length - 1 ? 0 : 10,
-                                borderBottom: idx === protocol.exerciseRules.length - 1 ? 'none' : '1px solid #1f2937',
+                                borderBottom: idx === protocol.exerciseRules.length - 1 ? 'none' : '1px solid #dfd8c8',
                             }}
                         >
                             <RuleBadge type={rule.type} color={rule.color} />
@@ -741,6 +814,7 @@ export default function HubView({
                         </div>
                     ))}
                 </Card>
+                </CollapsibleSection>
             </div>
         </div>
     )
