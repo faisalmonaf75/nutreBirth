@@ -1,33 +1,33 @@
 /* ======================================================== */
-/* NutReBirth — Green, Golden & Blue Wellness Stylesheet    */
+/* 3Ms (Mind. Muscle. Movement.) — Forest Green & Gold      */
 /* ======================================================== */
 
 :root {
-    /* Solid Bright Wellness & Athletic Palette (Green, Golden & Blue) */
-    --bg-base: #e6f4f1;
-    --bg-gradient: #e6f4f1;
+    /* Warm Ivory Surface + Deep Forest Green + Champagne Gold */
+    --bg-base: #f5f2e9;
+    --bg-gradient: #f5f2e9;
     --bg-surface: #ffffff;
     --bg-card: #ffffff;
-    --bg-card-hover: #f0fdf4;
-    --bg-subtle: #eff6ff;
-    --border-color: #cbd5e1;
-    --text-main: #0f172a;
-    --text-muted: #334155;
+    --bg-card-hover: #f1f5f2;
+    --bg-subtle: #edf2ee;
+    --border-color: #d7d0c1;
+    --text-main: #113222;
+    --text-muted: #466052;
 
-    /* Core Brand Triad: Blue, Emerald Green, Golden Amber */
-    --accent-cyan: #0284c7;      /* Ocean Blue */
-    --accent-green: #059669;     /* Emerald Green */
-    --accent-yellow: #d97706;    /* Golden Amber */
-    --accent-gold: #f59e0b;      /* Bright Gold */
-    --accent-blue: #1d4ed8;      /* Royal Blue */
-    --accent-pink: #dc2626;      /* Clinical Alert Red */
+    /* Core Brand Palette from 3Ms Logo */
+    --accent-cyan: #1e5245;      /* Deep Botanical Teal */
+    --accent-green: #113222;     /* 3Ms Forest Green */
+    --accent-yellow: #b38a3b;    /* Burnished Gold */
+    --accent-gold: #c69e4e;      /* Champagne Gold */
+    --accent-blue: #1a473a;      /* Pine Green */
+    --accent-pink: #b91c1c;      /* Clinical Alert Crimson */
 
     /* Legacy compatibility mappings */
-    --brand: #059669;
-    --brand-hover: #047857;
+    --brand: #113222;
+    --brand-hover: #1b4d35;
     --card-bg: #ffffff;
-    --border: #cbd5e1;
-    --text-primary: #0f172a;
+    --border: #d7d0c1;
+    --text-primary: #113222;
 }
 
 * {
@@ -38,7 +38,7 @@ html, body {
     margin: 0;
     padding: 0;
     min-height: 100vh;
-    background-color: #d9eee8;
+    background-color: #113222;
     color: var(--text-main);
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -47,7 +47,8 @@ html, body {
 }
 
 h1, h2, h3, .header h1 {
-    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Playfair Display', Georgia, serif;
+    letter-spacing: -0.01em;
 }
 
 #root {

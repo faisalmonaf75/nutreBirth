@@ -33,7 +33,7 @@ const DEFAULT_TESTIMONIALS: TestimonialItem[] = [
         rating: 5,
         headline: 'Safe postpartum recovery with zero guesswork',
         storyText:
-            'After completing the 19-question intake, NutReBirth immediately matched me to the Pre & Post-Natal protocol. Daily protein and folate targets plus spine-safe exercises helped me regain energy within 6 weeks.',
+            'After completing the 19-question intake, 3Ms immediately matched me to the Pre & Post-Natal protocol. Daily protein and folate targets plus spine-safe exercises helped me regain energy within 6 weeks.',
         media: [
             {
                 id: 'm_1',
@@ -190,10 +190,10 @@ export function addTestimonial(input: CreateTestimonialInput): TestimonialItem {
     const existing = loadTestimonials(true)
     const created: TestimonialItem = {
         id: `t_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        clientName: input.clientName.trim() || 'NutReBirth Member',
+        clientName: input.clientName.trim() || '3Ms Member',
         protocolTitle: input.protocolTitle.trim() || 'Athletic Performance',
         rating: Math.max(1, Math.min(5, Math.round(input.rating || 5))),
-        headline: input.headline.trim() || 'Real transformation with NutReBirth',
+        headline: input.headline.trim() || 'Real transformation with 3Ms',
         storyText: input.storyText.trim(),
         media: input.media,
         status: input.status ?? 'approved',

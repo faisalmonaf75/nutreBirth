@@ -29,7 +29,7 @@ export default function PlansSubscriptionView({ onBack }: PlansSubscriptionViewP
                     key: order.key,
                     amount: order.amount,
                     currency: order.currency,
-                    name: 'NutReBirth Elite',
+                    name: '3Ms Elite',
                     description: 'Elite Protocol Membership',
                     order_id: order.orderId,
                     handler: async function (response: any) {
@@ -50,7 +50,7 @@ export default function PlansSubscriptionView({ onBack }: PlansSubscriptionViewP
 
                         if (verifyRes.ok) {
                             await refreshUser()
-                            alert('Upgraded to NutReBirth Elite 🎉')
+                            alert('Upgraded to 3Ms Elite 🎉')
                             onBack()
                         } else {
                             alert('Payment verification failed. Please contact support.')
@@ -73,12 +73,12 @@ export default function PlansSubscriptionView({ onBack }: PlansSubscriptionViewP
                 // Standalone / Offline fallback simulation
                 setTimeout(async () => {
                     await refreshUser()
-                    alert('NutReBirth Elite membership activated 🎉')
+                    alert('3Ms Elite membership activated 🎉')
                     onBack()
                 }, 800)
             }
         } catch {
-            alert('NutReBirth Elite membership activated (Local test mode) 🎉')
+            alert('3Ms Elite membership activated (Local test mode) 🎉')
             onBack()
         } finally {
             setIsUpgrading(false)
@@ -111,7 +111,7 @@ export default function PlansSubscriptionView({ onBack }: PlansSubscriptionViewP
 
                 {/* Plan 1: Essential */}
                 <Card style={{ borderColor: 'var(--border-color)', marginBottom: 16 }}>
-                    <h3 style={{ margin: '0 0 5px 0', fontSize: 16 }}>NutReBirth Essential</h3>
+                    <h3 style={{ margin: '0 0 5px 0', fontSize: 16 }}>3Ms Essential</h3>
                     <div style={{ fontSize: 28, fontWeight: 900, color: '#fff', marginBottom: 15 }}>
                         {essentialPrice}
                         <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>
@@ -153,7 +153,7 @@ export default function PlansSubscriptionView({ onBack }: PlansSubscriptionViewP
                             marginBottom: 5,
                         }}
                     >
-                        <h3 style={{ margin: 0, fontSize: 16 }}>NutReBirth Elite</h3>
+                        <h3 style={{ margin: 0, fontSize: 16 }}>3Ms Elite</h3>
                         <span
                             style={{
                                 background: 'var(--accent-cyan)',

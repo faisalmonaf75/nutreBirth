@@ -116,7 +116,7 @@ export default function HubView({
                 <div className="header-left">
                     <BrandLogo size={38} />
                     <div>
-                        <h1 style={{ fontSize: 20 }}>NutReBirth Hub</h1>
+                        <h1 style={{ fontSize: 20 }}>3Ms Hub</h1>
                         <span
                             style={{
                                 fontSize: 10,

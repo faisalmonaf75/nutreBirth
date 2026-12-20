@@ -98,8 +98,8 @@ export default function LandingWebsiteView({
         <div
             style={{
                 minHeight: '100vh',
-                background: '#f8fafc',
-                color: '#0f172a',
+                background: '#f5f2e9',
+                color: '#113222',
                 fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
             }}
         >
@@ -109,9 +109,9 @@ export default function LandingWebsiteView({
                     position: 'sticky',
                     top: 0,
                     zIndex: 50,
-                    background: 'rgba(255, 255, 255, 0.95)',
+                    background: 'rgba(245, 242, 233, 0.95)',
                     backdropFilter: 'blur(8px)',
-                    borderBottom: '1px solid #e2e8f0',
+                    borderBottom: '1px solid #d7d0c1',
                 }}
             >
                 <div
@@ -151,9 +151,9 @@ export default function LandingWebsiteView({
                                 style={{
                                     padding: '9px 14px',
                                     borderRadius: 10,
-                                    border: '1px solid #065f46',
+                                    border: '1px solid #113222',
                                     background: '#ffffff',
-                                    color: '#065f46',
+                                    color: '#113222',
                                     fontWeight: 700,
                                     fontSize: 13,
                                     cursor: 'pointer',
@@ -168,9 +168,9 @@ export default function LandingWebsiteView({
                             style={{
                                 padding: '9px 16px',
                                 borderRadius: 10,
-                                border: 'none',
-                                background: 'linear-gradient(135deg, #065f46, #0d9488)',
-                                color: '#ffffff',
+                                border: '1px solid #c69e4e',
+                                background: '#113222',
+                                color: '#d4af63',
                                 fontWeight: 700,
                                 fontSize: 13,
                                 cursor: 'pointer',
@@ -186,12 +186,13 @@ export default function LandingWebsiteView({
                 {/* Hero Section */}
                 <section
                     style={{
-                        background: '#ffffff',
-                        border: '1px solid #e2e8f0',
+                        background: '#113222',
+                        border: '1.5px solid #c69e4e',
                         borderRadius: 24,
-                        padding: '36px 28px',
+                        padding: '38px 30px',
                         marginBottom: 36,
-                        boxShadow: '0 8px 30px rgba(6, 95, 70, 0.06)',
+                        color: '#f5f2e9',
+                        boxShadow: '0 14px 40px rgba(17, 50, 34, 0.18)',
                     }}
                 >
                     <span
@@ -199,30 +200,32 @@ export default function LandingWebsiteView({
                             display: 'inline-block',
                             fontSize: 11,
                             fontWeight: 800,
-                            letterSpacing: 1,
+                            letterSpacing: '0.18em',
                             textTransform: 'uppercase',
                             padding: '5px 12px',
                             borderRadius: 999,
-                            background: '#ecfdf5',
-                            color: '#065f46',
+                            background: 'rgba(212, 175, 99, 0.16)',
+                            border: '1px solid rgba(212, 175, 99, 0.45)',
+                            color: '#e5c985',
                             marginBottom: 14,
                         }}
                     >
-                        Precision Nutrition • Exercise • Clinical Coaching
+                        3Ms • Mind • Muscle • Movement — Back to Mankind Existence
                     </span>
                     <h1
                         style={{
                             margin: '0 0 12px',
-                            fontSize: 'clamp(28px, 4vw, 42px)',
+                            fontFamily: "'Playfair Display', Georgia, serif",
+                            fontSize: 'clamp(28px, 4vw, 44px)',
                             lineHeight: 1.15,
-                            color: '#064e3b',
-                            fontWeight: 800,
+                            color: '#d4af63',
+                            fontWeight: 700,
                         }}
                     >
-                        Science-Backed Nutrition &amp; 7-Day Exercise Protocols Built Around Your Intake
+                        Science-Backed Nutrition &amp; 7-Day Movement Protocols Built Around Your Intake
                     </h1>
-                    <p style={{ margin: '0 0 22px', fontSize: 15.5, lineHeight: 1.6, color: '#475569', maxWidth: 760 }}>
-                        From prenatal care and diabetes reversal to athletic performance and rehab — NutReBirth
+                    <p style={{ margin: '0 0 22px', fontSize: 15.5, lineHeight: 1.6, color: '#e5e0d4', maxWidth: 760 }}>
+                        From prenatal care and diabetes reversal to athletic performance and rehab — 3Ms
                         turns your 19-question clinical assessment into automated macros, daily video-guided
                         workouts, wearable telemetry, and live coach support.
                     </p>
@@ -235,9 +238,9 @@ export default function LandingWebsiteView({
                                 padding: '13px 22px',
                                 borderRadius: 12,
                                 border: 'none',
-                                background: 'linear-gradient(135deg, #065f46, #b48a14)',
-                                color: '#ffffff',
-                                fontWeight: 700,
+                                background: '#d4af63',
+                                color: '#113222',
+                                fontWeight: 800,
                                 fontSize: 14.5,
                                 cursor: 'pointer',
                             }}
@@ -250,9 +253,9 @@ export default function LandingWebsiteView({
                             style={{
                                 padding: '13px 20px',
                                 borderRadius: 12,
-                                border: '1.5px solid #cbd5e1',
-                                background: '#ffffff',
-                                color: '#0f172a',
+                                border: '1.5px solid #c69e4e',
+                                background: 'transparent',
+                                color: '#e5c985',
                                 fontWeight: 700,
                                 fontSize: 14.5,
                                 cursor: 'pointer',
@@ -294,7 +297,7 @@ export default function LandingWebsiteView({
                 {/* Features Section */}
                 <section id="website-features" style={{ marginBottom: 40 }}>
                     <span style={sectionEyebrow}>Ecosystem Features</span>
-                    <h2 style={sectionHeading}>Everything Included in NutReBirth</h2>
+                    <h2 style={sectionHeading}>Everything Included in 3Ms</h2>
                     <div
                         style={{
                             display: 'grid',
@@ -456,8 +459,9 @@ export default function LandingWebsiteView({
                     style={{
                         borderRadius: 20,
                         padding: '28px 24px',
-                        background: 'linear-gradient(135deg, #064e3b, #0f766e)',
-                        color: '#ffffff',
+                        background: '#113222',
+                        border: '1.5px solid #c69e4e',
+                        color: '#f5f2e9',
                         display: 'flex',
                         flexWrap: 'wrap',
                         alignItems: 'center',
@@ -466,9 +470,11 @@ export default function LandingWebsiteView({
                     }}
                 >
                     <div>
-                        <h2 style={{ margin: '0 0 6px', fontSize: 22 }}>Ready for Your Personalized Protocol?</h2>
-                        <p style={{ margin: 0, fontSize: 13.5, color: '#d1fae5' }}>
-                            Complete the 2-minute intake and get your custom nutrition &amp; 7-day exercise roadmap.
+                        <h2 style={{ margin: '0 0 6px', fontSize: 24, fontFamily: "'Playfair Display', Georgia, serif", color: '#d4af63' }}>
+                            Ready for Your Personalized 3Ms Protocol?
+                        </h2>
+                        <p style={{ margin: 0, fontSize: 13.5, color: '#e5e0d4' }}>
+                            Complete the 2-minute intake and get your custom Mind, Muscle &amp; Movement roadmap.
                         </p>
                     </div>
                     <button
@@ -478,8 +484,8 @@ export default function LandingWebsiteView({
                             padding: '12px 20px',
                             borderRadius: 12,
                             border: 'none',
-                            background: '#fbbf24',
-                            color: '#064e3b',
+                            background: '#d4af63',
+                            color: '#113222',
                             fontWeight: 800,
                             fontSize: 14,
                             cursor: 'pointer',
@@ -507,14 +513,15 @@ const sectionEyebrow: React.CSSProperties = {
     display: 'block',
     fontSize: 11,
     fontWeight: 800,
-    letterSpacing: 1,
+    letterSpacing: '0.16em',
     textTransform: 'uppercase',
-    color: '#b48a14',
+    color: '#b38a3b',
     marginBottom: 4,
 }
 
 const sectionHeading: React.CSSProperties = {
     margin: '0 0 16px',
-    fontSize: 22,
-    color: '#064e3b',
+    fontSize: 24,
+    fontFamily: "'Playfair Display', Georgia, serif",
+    color: '#113222',
 }

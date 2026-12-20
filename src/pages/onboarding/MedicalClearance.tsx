@@ -29,7 +29,7 @@ export default function MedicalClearance({ onBack, onConfirm }: MedicalClearance
                         marginBottom: 30,
                     }}
                 >
-                    Because you selected a Clinical or Maternal track, NutReBirth protocols require a brief clearance call with our certified endocrinologist or OB-GYN specialist before generating your nutrition plan.
+                    Because you selected a Clinical or Maternal track, 3Ms protocols require a brief clearance call with our certified endocrinologist or OB-GYN specialist before generating your nutrition plan.
                 </p>
 
                 <Card style={{ textAlign: 'left', marginBottom: 25 }}>

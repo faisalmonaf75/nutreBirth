@@ -103,10 +103,10 @@ export default function TestimonialsSection({
             return
         }
         addTestimonial({
-            clientName: clientName || 'NutReBirth Member',
+            clientName: clientName || '3Ms Member',
             protocolTitle,
             rating,
-            headline: headline || 'My NutReBirth Experience',
+            headline: headline || 'My 3Ms Experience',
             storyText,
             media: pendingMedia,
             status: 'approved',
@@ -154,7 +154,7 @@ export default function TestimonialsSection({
                     >
                         Verified Client Proof
                     </span>
-                    <h2 style={{ margin: '4px 0 4px', fontSize: 22, color: '#064e3b' }}>
+                    <h2 style={{ margin: '4px 0 4px', fontSize: 24, fontFamily: "'Playfair Display', Georgia, serif", color: '#113222' }}>
                         Client Testimonials &amp; Transformations
                     </h2>
                     <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>
@@ -171,9 +171,9 @@ export default function TestimonialsSection({
                     style={{
                         padding: '10px 16px',
                         borderRadius: 12,
-                        border: 'none',
-                        background: 'linear-gradient(135deg, #065f46, #0d9488)',
-                        color: '#ffffff',
+                        border: '1px solid #c69e4e',
+                        background: '#113222',
+                        color: '#d4af63',
                         fontWeight: 700,
                         fontSize: 13,
                         cursor: 'pointer',

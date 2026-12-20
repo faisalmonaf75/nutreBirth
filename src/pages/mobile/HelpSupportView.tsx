@@ -45,7 +45,7 @@ export default function HelpSupportView({ onBack }: HelpSupportViewProps) {
                 <Card
                     className="card-hover"
                     style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
-                    onClick={() => alert('Connecting to 24/7 NutReBirth live agent...')}
+                    onClick={() => alert('Connecting to 24/7 3Ms live agent...')}
                 >
                     <div>
                         <h3 style={{ margin: 0, fontSize: 14 }}>Live Chat Support</h3>
@@ -64,7 +64,7 @@ export default function HelpSupportView({ onBack }: HelpSupportViewProps) {
                     <div>
                         <h3 style={{ margin: 0, fontSize: 14 }}>Video Tutorials</h3>
                         <p style={{ margin: 0, fontSize: 11, color: 'var(--text-muted)' }}>
-                            Master the NutReBirth ecosystem.
+                            Master the 3Ms ecosystem.
                         </p>
                     </div>
                     <div style={{ fontSize: 22 }}>📺</div>

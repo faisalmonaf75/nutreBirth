@@ -102,7 +102,7 @@ export default function LoginView({ onLogin, onGoogleLogin, onOpenWebsite }: Log
             className="view-container no-nav"
             style={{
                 minHeight: '100vh',
-                background: '#e6f4f1',
+                background: '#f5f2e9',
             }}
         >
             <div
@@ -131,7 +131,7 @@ export default function LoginView({ onLogin, onGoogleLogin, onOpenWebsite }: Log
                                 padding: '6px 12px',
                                 fontSize: 12,
                                 fontWeight: 700,
-                                color: '#065f46',
+                                color: '#113222',
                                 cursor: 'pointer',
                             }}
                         >
@@ -143,8 +143,8 @@ export default function LoginView({ onLogin, onGoogleLogin, onOpenWebsite }: Log
                     <div style={{ marginBottom: 8 }}>
                         <BrandLogo size={78} />
                     </div>
-                    <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4, fontWeight: 700 }}>
-                        Precision Nutrition &amp; Exercise Ecosystem
+                    <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 8, fontWeight: 600 }}>
+                        Precision Nutrition &amp; Movement Coaching
                     </p>
                 </div>
 
@@ -368,7 +368,7 @@ export default function LoginView({ onLogin, onGoogleLogin, onOpenWebsite }: Log
                                         required
                                     />
                                     <span>
-                                        I agree to NutReBirth's <strong style={{ color: 'var(--text-main)' }}>Terms of Service</strong> and clinical data encryption policies.
+                                        I agree to 3Ms&apos;s <strong style={{ color: 'var(--text-main)' }}>Terms of Service</strong> and clinical data encryption policies.
                                     </span>
                                 </label>
                             </div>
