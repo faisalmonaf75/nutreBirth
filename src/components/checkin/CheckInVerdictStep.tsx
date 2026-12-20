@@ -112,7 +112,7 @@ export default function CheckInVerdictStep({ result, onFinish }: CheckInVerdictS
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, textAlign: 'center', marginBottom: 12 }}>
-                        <div style={{ background: '#161b22', padding: 8, borderRadius: 8 }}>
+                        <div style={{ background: '#f5f2e9', border: '1px solid #dfd8c8', padding: 8, borderRadius: 8 }}>
                             <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Protein</div>
                             <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--accent-green)' }}>
                                 {result.refeedTargets.protein}g
@@ -124,7 +124,7 @@ export default function CheckInVerdictStep({ result, onFinish }: CheckInVerdictS
                                 {result.refeedTargets.carbs}g (+{result.refeedTargets.extraCarbsG}g)
                             </div>
                         </div>
-                        <div style={{ background: '#161b22', padding: 8, borderRadius: 8 }}>
+                        <div style={{ background: '#f5f2e9', border: '1px solid #dfd8c8', padding: 8, borderRadius: 8 }}>
                             <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Fats (Capped)</div>
                             <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--accent-yellow)' }}>
                                 {result.refeedTargets.fat}g
@@ -132,7 +132,7 @@ export default function CheckInVerdictStep({ result, onFinish }: CheckInVerdictS
                         </div>
                     </div>
 
-                    <p style={{ fontSize: 11, color: '#e5e7eb', lineHeight: 1.4, margin: 0 }}>
+                    <p style={{ fontSize: 11, color: 'var(--text-main)', lineHeight: 1.45, margin: 0 }}>
                         💡 <strong>Plate Instruction:</strong> Extra energy is channeled entirely through carbohydrates (rice, sweet potatoes, oats). Your Hub plate will display increased raw portions.
                     </p>
                 </Card>
@@ -143,7 +143,7 @@ export default function CheckInVerdictStep({ result, onFinish }: CheckInVerdictS
                     <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-green)', marginBottom: 4 }}>
                         🎯 Operational Directive
                     </div>
-                    <p style={{ fontSize: 12, color: '#e5e7eb', lineHeight: 1.5, margin: 0 }}>
+                    <p style={{ fontSize: 12, color: 'var(--text-main)', lineHeight: 1.5, margin: 0 }}>
                         Your rate of fat loss is right in the optimal zone (0.5–1.0% body weight/week). No adjustments needed. Keep tracking raw gram scale weights for the next 7 days.
                     </p>
                 </Card>

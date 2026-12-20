@@ -281,14 +281,14 @@ export default function LandingWebsiteView({
                             <div
                                 key={stat.label}
                                 style={{
-                                    padding: '12px 14px',
+                                    padding: '13px 15px',
                                     borderRadius: 12,
-                                    background: '#f8fafc',
-                                    border: '1px solid #e2e8f0',
+                                    background: 'rgba(255, 255, 255, 0.06)',
+                                    border: '1px solid rgba(212, 175, 99, 0.32)',
                                 }}
                             >
-                                <div style={{ fontSize: 18, fontWeight: 800, color: '#065f46' }}>{stat.val}</div>
-                                <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>{stat.label}</div>
+                                <div style={{ fontSize: 18, fontWeight: 800, color: '#d4af63' }}>{stat.val}</div>
+                                <div style={{ fontSize: 12, color: '#e5e0d4', fontWeight: 600 }}>{stat.label}</div>
                             </div>
                         ))}
                     </div>
@@ -310,14 +310,15 @@ export default function LandingWebsiteView({
                                 key={f.title}
                                 style={{
                                     background: '#ffffff',
-                                    border: '1px solid #e2e8f0',
+                                    border: '1px solid #dfd8c8',
                                     borderRadius: 16,
-                                    padding: 18,
+                                    padding: 20,
+                                    boxShadow: '0 4px 16px rgba(17, 50, 34, 0.04)',
                                 }}
                             >
                                 <div style={{ fontSize: 26, marginBottom: 8 }}>{f.icon}</div>
-                                <h3 style={{ margin: '0 0 6px', fontSize: 15.5, color: '#064e3b' }}>{f.title}</h3>
-                                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: '#475569' }}>{f.desc}</p>
+                                <h3 style={{ margin: '0 0 6px', fontSize: 16, color: '#113222' }}>{f.title}</h3>
+                                <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: '#466052' }}>{f.desc}</p>
                             </div>
                         ))}
                     </div>
@@ -328,10 +329,11 @@ export default function LandingWebsiteView({
                     id="website-onboarding"
                     style={{
                         background: '#ffffff',
-                        border: '1px solid #e2e8f0',
+                        border: '1px solid #dfd8c8',
                         borderRadius: 20,
                         padding: 24,
                         marginBottom: 40,
+                        boxShadow: '0 4px 18px rgba(17, 50, 34, 0.04)',
                     }}
                 >
                     <span style={sectionEyebrow}>Guided Onboarding</span>
@@ -356,18 +358,18 @@ export default function LandingWebsiteView({
                                         textAlign: 'left',
                                         padding: 14,
                                         borderRadius: 14,
-                                        border: active ? '2px solid #065f46' : '1px solid #e2e8f0',
-                                        background: active ? '#ecfdf5' : '#f8fafc',
+                                        border: active ? '2px solid #c69e4e' : '1px solid #dfd8c8',
+                                        background: active ? '#f5f2e9' : '#faf8f2',
                                         cursor: 'pointer',
                                     }}
                                 >
-                                    <div style={{ fontSize: 11, fontWeight: 800, color: '#b48a14', marginBottom: 4 }}>
+                                    <div style={{ fontSize: 11, fontWeight: 800, color: '#9a7426', marginBottom: 4 }}>
                                         STEP {item.step}
                                     </div>
-                                    <div style={{ fontSize: 14, fontWeight: 700, color: '#064e3b', marginBottom: 4 }}>
+                                    <div style={{ fontSize: 14, fontWeight: 700, color: '#113222', marginBottom: 4 }}>
                                         {item.title}
                                     </div>
-                                    <div style={{ fontSize: 12.5, lineHeight: 1.45, color: '#475569' }}>{item.desc}</div>
+                                    <div style={{ fontSize: 12.5, lineHeight: 1.5, color: '#466052' }}>{item.desc}</div>
                                 </button>
                             )
                         })}
@@ -382,11 +384,11 @@ export default function LandingWebsiteView({
                             gap: 12,
                             padding: '12px 16px',
                             borderRadius: 12,
-                            background: '#fffbeb',
-                            border: '1px solid #fde68a',
+                            background: '#f5f2e9',
+                            border: '1px solid #c69e4e',
                         }}
                     >
-                        <span style={{ fontSize: 13, color: '#78350f', fontWeight: 600 }}>
+                        <span style={{ fontSize: 13, color: '#113222', fontWeight: 600 }}>
                             Active Preview: <strong>Step {ONBOARDING_STEPS[activePreviewStep].step}</strong> —{' '}
                             {ONBOARDING_STEPS[activePreviewStep].title}
                         </span>
@@ -396,9 +398,9 @@ export default function LandingWebsiteView({
                             style={{
                                 padding: '8px 14px',
                                 borderRadius: 10,
-                                border: 'none',
-                                background: '#065f46',
-                                color: '#ffffff',
+                                border: '1px solid #c69e4e',
+                                background: '#113222',
+                                color: '#d4af63',
                                 fontWeight: 700,
                                 fontSize: 12.5,
                                 cursor: 'pointer',

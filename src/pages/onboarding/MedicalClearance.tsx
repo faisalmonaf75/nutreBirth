@@ -33,7 +33,7 @@ export default function MedicalClearance({ onBack, onConfirm }: MedicalClearance
                 </p>
 
                 <Card style={{ textAlign: 'left', marginBottom: 25 }}>
-                    <div style={{ fontWeight: 700, marginBottom: 12, fontSize: 13, color: '#e5e7eb' }}>
+                    <div style={{ fontWeight: 700, marginBottom: 12, fontSize: 13, color: 'var(--text-main)' }}>
                         Available Today
                     </div>
                     <div style={{ display: 'flex', gap: 10 }}>

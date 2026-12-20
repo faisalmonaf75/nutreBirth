@@ -460,11 +460,11 @@ export default function TestimonialsSection({
                             type="button"
                             onClick={() => setFilter(tab.id)}
                             style={{
-                                padding: '7px 13px',
+                                padding: '7px 14px',
                                 borderRadius: 999,
-                                border: active ? '1.5px solid #065f46' : '1px solid #cbd5e1',
-                                background: active ? '#065f46' : '#ffffff',
-                                color: active ? '#ffffff' : '#334155',
+                                border: active ? '1.5px solid #c69e4e' : '1px solid #d7d0c1',
+                                background: active ? '#113222' : '#ffffff',
+                                color: active ? '#d4af63' : '#113222',
                                 fontSize: 12.5,
                                 fontWeight: 600,
                                 cursor: 'pointer',
@@ -503,35 +503,35 @@ export default function TestimonialsSection({
                             key={item.id}
                             style={{
                                 background: '#ffffff',
-                                border: '1px solid #e2e8f0',
+                                border: '1px solid #dfd8c8',
                                 borderRadius: 16,
                                 padding: 16,
                                 display: 'flex',
                                 flexDirection: 'column',
                                 gap: 10,
-                                boxShadow: '0 2px 10px rgba(15, 23, 42, 0.04)',
+                                boxShadow: '0 4px 14px rgba(17, 50, 34, 0.05)',
                             }}
                         >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                                 <div>
-                                    <div style={{ fontWeight: 700, fontSize: 14, color: '#0f172a' }}>
+                                    <div style={{ fontWeight: 700, fontSize: 14.5, color: '#113222' }}>
                                         {item.clientName}
                                     </div>
-                                    <div style={{ fontSize: 11.5, color: '#047857', fontWeight: 600 }}>
+                                    <div style={{ fontSize: 11.5, color: '#9a7426', fontWeight: 700 }}>
                                         {item.protocolTitle}
                                     </div>
                                 </div>
-                                <div style={{ color: '#d97706', fontSize: 13, fontWeight: 700 }}>
+                                <div style={{ color: '#c69e4e', fontSize: 13.5, fontWeight: 700 }}>
                                     {'★'.repeat(item.rating)}
                                 </div>
                             </div>
 
-                            <div style={{ fontWeight: 700, fontSize: 14.5, color: '#064e3b' }}>
+                            <div style={{ fontWeight: 700, fontSize: 15, fontFamily: "'Playfair Display', Georgia, serif", color: '#113222' }}>
                                 {item.headline}
                             </div>
 
                             {item.storyText && (
-                                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: '#334155' }}>
+                                <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: '#466052' }}>
                                     {item.storyText}
                                 </p>
                             )}
